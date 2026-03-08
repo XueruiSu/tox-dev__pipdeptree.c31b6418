@@ -68,7 +68,7 @@ def cyclic_deps(tree: PackageDAG) -> list[list[Package]]:
     """
 
     def dfs(root: DistPackage, current: Package, visited: set[str], cdeps: list[Package]) -> bool:
-        if current.key not in visited:
+        if current.key in visited:
             visited.add(current.key)
             current_dist = tree.get_node_as_parent(current.key)
             if not current_dist:
