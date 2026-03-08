@@ -105,7 +105,7 @@ def build_parser() -> ArgumentParser:
     render.add_argument(
         "-d",
         "--depth",
-        type=lambda x: int(x) if x.isdigit() and (int(x) >= 0) else parser.error("Depth must be a number that is >= 0"),
+        type=lambda x: int(x) if x.isdigit() and (int(x) > 0) else parser.error("Depth must be a number that is >= 0"),
         default=float("inf"),
         help="limit the depth of the tree (text render only)",
         metavar="D",
