@@ -143,21 +143,10 @@ class DistPackage(Package):
         spec = f"{self.project_name}=={self.version}"
         return ReqPackage(Requirement(spec), dist=self)
 
-    def as_parent_of(self, req: ReqPackage | None) -> DistPackage:
-        """
-        Return a DistPackage instance associated to a requirement.
-
-        This association is necessary for reversing the PackageDAG.
-        If `req` is None, and the `req` attribute of the current instance is also None, then the same instance will be
-        returned.
-
-        :param ReqPackage req: the requirement to associate with
-        :returns: DistPackage instance
-
-        """
-        if req is None and self.req is None:
-            return self
-        return self.__class__(self._obj, req)
+    def __init__(self, obj: Distribution, req: ReqPackage | None = None) -> None:
+        super().__init__(obj.metadata["Name"])
+        self._obj = obj
+        self.req = req
 
     def as_dict(self) -> dict[str, str]:
         return {"key": self.key, "package_name": self.project_name, "installed_version": self.version}
