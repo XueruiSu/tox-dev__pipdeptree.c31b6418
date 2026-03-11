@@ -198,34 +198,6 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
 
         return self.__class__(m)
 
-    def reverse(self) -> ReversedPackageDAG:
-        """
-        Reverse the DAG, or turn it upside-down.
-
-        In other words, the directions of edges of the nodes in the DAG will be reversed.
-
-        Note that this function purely works on the nodes in the graph. This implies that to perform a combination of
-        filtering and reversing, the order in which `filter` and `reverse` methods should be applied is important. For
-        e.g., if reverse is called on a filtered graph, then only the filtered nodes and it's children will be
-        considered when reversing. On the other hand, if filter is called on reversed DAG, then the definition of
-        "child" nodes is as per the reversed DAG.
-
-        :returns: DAG in the reversed form
-
-        """
-        m: defaultdict[ReqPackage, list[DistPackage]] = defaultdict(list)
-        child_keys = {r.key for r in chain.from_iterable(self._obj.values())}
-        for k, vs in self._obj.items():
-            for v in vs:
-                # if v is already added to the dict, then ensure that
-                # we are using the same object. This check is required
-                # as we're using array mutation
-                node: ReqPackage = next((p for p in m if p.key == v.key), v)
-                m[node].append(k.as_parent_of(v))
-            if k.key not in child_keys:
-                m[k.as_requirement()] = []
-        return ReversedPackageDAG(dict(m))  # type: ignore[arg-type]
-
     def sort(self) -> PackageDAG:
         """
         Return sorted tree in which the underlying _obj dict is an dict, sorted alphabetically by the keys.
