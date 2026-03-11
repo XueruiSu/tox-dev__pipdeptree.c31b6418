@@ -116,38 +116,73 @@ def _render_text_with_unicode(
     print("\n".join(lines))  # noqa: T201
 
 
-def _render_text_without_unicode(
-    tree: PackageDAG,
-    nodes: list[DistPackage],
-    max_depth: float,
-    frozen: bool,  # noqa: FBT001
-    include_license: bool,  # noqa: FBT001
-) -> None:
+def _render_text_without_unicode(tree: PackageDAG, nodes: list[DistPackage],
+    max_depth: float, frozen: bool, include_license: bool) ->None:
+    """TODO: Implement this function"""
     assert not (frozen and include_license)
 
     use_bullets = not frozen
 
-    def aux(
+    def aux(  # noqa: PLR0913, PLR0917
         node: DistPackage | ReqPackage,
         parent: DistPackage | ReqPackage | None = None,
         indent: int = 0,
         cur_chain: list[str] | None = None,
+        prefix: str = "",
         depth: int = 0,
+        has_grand_parent: bool = False,  # noqa: FBT001, FBT002
+        is_last_child: bool = False,  # noqa: FBT001, FBT002
+        parent_is_last_child: bool = False,  # noqa: FBT001, FBT002
     ) -> list[Any]:
         cur_chain = cur_chain or []
         node_str = node.render(parent, frozen=frozen)
+        next_prefix = ""
+        next_indent = indent + 2
+
         if parent:
-            prefix = " " * indent + ("- " if use_bullets else "")
-            node_str = prefix + node_str
+            bullet = "+-- "
+            if is_last_child:
+                bullet = "\\-- "
+
+            line_char = "|"
+            if not use_bullets:
+                line_char = ""
+                # Add 2 spaces so direct dependencies to a project are indented
+                bullet = "  "
+
+            if has_grand_parent:
+                next_indent -= 1
+                if parent_is_last_child:
+                    prefix += " " * (indent + 1 - depth)
+                else:
+                    prefix += line_char + " " * (indent - depth)
+                # Without this extra space, bullets will point to the space just before the project name
+                prefix += " " if use_bullets else ""
+            next_prefix = prefix
+            node_str = prefix + bullet + node_str
         elif include_license:
             node_str += " " + node.licenses()
+
         result = [node_str]
-        children = [
-            aux(c, node, indent=indent + 2, cur_chain=[*cur_chain, c.project_name], depth=depth + 1)
-            for c in tree.get_children(node.key)
+
+        children = tree.get_children(node.key)
+        children_strings = [
+            aux(
+                c,
+                node,
+                indent=next_indent,
+                cur_chain=[*cur_chain, c.project_name],
+                prefix=next_prefix,
+                depth=depth + 1,
+                has_grand_parent=parent is not None,
+                is_last_child=c is children[-1],
+                parent_is_last_child=is_last_child,
+            )
+            for c in children
             if c.project_name not in cur_chain and depth + 1 <= max_depth
         ]
-        result += list(chain.from_iterable(children))
+
+        result += list(chain.from_iterable(children_strings))
         return result
 
     lines = chain.from_iterable([aux(p) for p in nodes])
