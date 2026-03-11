@@ -35,14 +35,8 @@ def render_json_tree(tree: PackageDAG) -> str:
         parent: DistPackage | ReqPackage | None = None,
         cur_chain: list[str] | None = None,
     ) -> dict[str, Any]:
-        if cur_chain is None:
-            cur_chain = [node.project_name]
 
         d: dict[str, str | list[Any] | None] = node.as_dict()  # type: ignore[assignment]
-        if parent:
-            d["required_version"] = node.version_spec if isinstance(node, ReqPackage) and node.version_spec else "Any"
-        else:
-            d["required_version"] = d["installed_version"]
 
         d["dependencies"] = [
             aux(c, parent=node, cur_chain=[*cur_chain, c.project_name])
