@@ -72,14 +72,12 @@ class PipBaseDistributionAdapter:
 
     @property
     def editable_project_location(self) -> str | None:
-        direct_url = self.direct_url
         if direct_url and direct_url.is_local_editable():
             from pip._internal.utils.urls import url_to_path  # noqa: PLC2701, PLC0415
 
             return url_to_path(direct_url.url)
 
         result = None
-        egg_link_path = egg_link_path_from_sys_path(self.raw_name)
         if egg_link_path:
             with Path(egg_link_path).open("r", encoding=locale.getpreferredencoding(False)) as f:  # noqa: FBT003
                 result = f.readline().rstrip()
