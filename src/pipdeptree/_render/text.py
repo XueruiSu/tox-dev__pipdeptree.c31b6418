@@ -125,8 +125,6 @@ def _render_text_without_unicode(
 ) -> None:
     assert not (frozen and include_license)
 
-    use_bullets = not frozen
-
     def aux(
         node: DistPackage | ReqPackage,
         parent: DistPackage | ReqPackage | None = None,
@@ -134,8 +132,6 @@ def _render_text_without_unicode(
         cur_chain: list[str] | None = None,
         depth: int = 0,
     ) -> list[Any]:
-        cur_chain = cur_chain or []
-        node_str = node.render(parent, frozen=frozen)
         if parent:
             prefix = " " * indent + ("- " if use_bullets else "")
             node_str = prefix + node_str
@@ -147,11 +143,10 @@ def _render_text_without_unicode(
             for c in tree.get_children(node.key)
             if c.project_name not in cur_chain and depth + 1 <= max_depth
         ]
-        result += list(chain.from_iterable(children))
         return result
 
     lines = chain.from_iterable([aux(p) for p in nodes])
-    print("\n".join(lines))  # noqa: T201
+    print("\n".join(lines))
 
 
 __all__ = [
