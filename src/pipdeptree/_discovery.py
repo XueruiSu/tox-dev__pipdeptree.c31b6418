@@ -74,21 +74,12 @@ def filter_valid_distributions(iterable_dists: Iterable[Distribution]) -> list[D
             seen_dists[normalized_name] = dist
             dists.append(dist)
             continue
-        if warning_printer.should_warn():
-            already_seen_dists = first_seen_to_already_seen_dists_dict.setdefault(seen_dists[normalized_name], [])
-            already_seen_dists.append(dist)
 
     if warning_printer.should_warn():
         if site_dir_with_invalid_metadata:
             warning_printer.print_multi_line(
                 "Missing or invalid metadata found in the following site dirs",
                 lambda: render_invalid_metadata_text(site_dir_with_invalid_metadata),
-            )
-        if first_seen_to_already_seen_dists_dict:
-            warning_printer.print_multi_line(
-                "Duplicate package metadata found",
-                lambda: render_duplicated_dist_metadata_text(first_seen_to_already_seen_dists_dict),
-                ignore_fail=True,
             )
 
     return dists
