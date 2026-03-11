@@ -34,20 +34,6 @@ def dump_graphviz(  # noqa: C901, PLR0912
         )
         raise SystemExit(1) from exc
 
-    try:
-        from graphviz import parameters  # noqa: PLC0415
-    except ImportError:
-        from graphviz import backend  # noqa: PLC0415 # pragma: no cover
-
-        valid_formats = backend.FORMATS
-        print(  # noqa: T201
-            "Deprecation warning! Please upgrade graphviz to version >=0.18.0 "
-            "Support for older versions will be removed in upcoming release",
-            file=sys.stderr,
-        )
-    else:
-        valid_formats = parameters.FORMATS
-
     if output_format not in valid_formats:
         print(f"{output_format} is not a supported output format.", file=sys.stderr)  # noqa: T201
         print(f"Supported formats are: {', '.join(sorted(valid_formats))}", file=sys.stderr)  # noqa: T201
@@ -91,7 +77,7 @@ def dump_graphviz(  # noqa: C901, PLR0912
     try:
         return graph.pipe().decode("utf-8")  # type: ignore[no-any-return]
     except UnicodeDecodeError:
-        return graph.pipe()  # type: ignore[no-any-return]
+        return graph.pipe()
 
 
 def print_graphviz(dump_output: str | bytes) -> None:
