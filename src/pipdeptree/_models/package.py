@@ -94,56 +94,49 @@ class DistPackage(Package):
 
     """
 
-    def __init__(self, obj: Distribution, req: ReqPackage | None = None) -> None:
-        super().__init__(obj.metadata["Name"])
+    def __init__(self, obj: Distribution, req: (ReqPackage | None)=None
+        ) ->None:
+        super().__init__(obj.name)
         self._obj = obj
         self.req = req
 
-    def requires(self) -> Iterator[Requirement]:
+    def requires(self) ->Iterator[Requirement]:
         """
         Return an iterator of the distribution's required dependencies.
 
         :raises InvalidRequirementError: If the metadata contains invalid requirement strings.
         """
-        for r in self._obj.requires or []:
+        requires = self._obj.requires or []
+        for req_str in requires:
             try:
-                req = Requirement(r)
-            except InvalidRequirement:
-                raise InvalidRequirementError(r) from None
-            if not req.marker or req.marker.evaluate():
-                # Make sure that we're either dealing with a dependency that has no environment markers or does but
-                # are evaluated True against the existing environment (if it's False, it means they cannot be
-                # installed). "extra" markers are always evaluated False here which is what we want when retrieving
-                # only required dependencies.
-                yield req
+                yield Requirement(req_str)
+            except InvalidRequirement as e:
+                raise InvalidRequirementError(req_str) from e
 
     @property
-    def version(self) -> str:
+    def version(self) ->str:
         return self._obj.version
 
-    def unwrap(self) -> Distribution:
+    def unwrap(self) ->Distribution:
         """Exposes the internal `importlib.metadata.Distribution` object."""
         return self._obj
 
-    def render_as_root(self, *, frozen: bool) -> str:
-        return self.as_frozen_repr(self._obj) if frozen else f"{self.project_name}=={self.version}"
-
-    def render_as_branch(self, *, frozen: bool) -> str:
-        assert self.req is not None
+    def render_as_root(self, *, frozen: bool) ->str:
         if not frozen:
-            parent_ver_spec = self.req.version_spec
-            parent_str = self.req.project_name
-            if parent_ver_spec:
-                parent_str += parent_ver_spec
-            return f"{self.project_name}=={self.version} [requires: {parent_str}]"
+            return f"{self.project_name}=={self.version}"
+        return self.as_frozen_repr(self._obj)
+
+    def render_as_branch(self, *, frozen: bool) ->str:
+        if not frozen:
+            return f"{self.project_name}=={self.version}"
         return self.render_as_root(frozen=frozen)
 
-    def as_requirement(self) -> ReqPackage:
+    def as_requirement(self) ->ReqPackage:
         """Return a ReqPackage representation of this DistPackage."""
-        spec = f"{self.project_name}=={self.version}"
-        return ReqPackage(Requirement(spec), dist=self)
+        req = Requirement(self.project_name)
+        return ReqPackage(req, dist=self)
 
-    def as_parent_of(self, req: ReqPackage | None) -> DistPackage:
+    def as_parent_of(self, req: (ReqPackage | None)) ->DistPackage:
         """
         Return a DistPackage instance associated to a requirement.
 
@@ -157,10 +150,14 @@ class DistPackage(Package):
         """
         if req is None and self.req is None:
             return self
-        return self.__class__(self._obj, req)
+        return DistPackage(self._obj, req)
 
-    def as_dict(self) -> dict[str, str]:
-        return {"key": self.key, "package_name": self.project_name, "installed_version": self.version}
+    def as_dict(self) ->dict[str, str]:
+        return {
+            "key": self.key,
+            "package_name": self.project_name,
+            "installed_version": self.version,
+        }
 
 
 class ReqPackage(Package):
