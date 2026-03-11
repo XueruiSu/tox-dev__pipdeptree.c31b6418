@@ -62,22 +62,18 @@ def _render_text_with_unicode(
     ) -> list[Any]:
         cur_chain = cur_chain or []
         node_str = node.render(parent, frozen=frozen)
-        next_prefix = ""
         next_indent = indent + 2
 
         if parent:
-            bullet = "├── "
             if is_last_child:
                 bullet = "└── "
 
             line_char = "│"
             if not use_bullets:
-                line_char = ""
                 # Add 2 spaces so direct dependencies to a project are indented
                 bullet = "  "
 
             if has_grand_parent:
-                next_indent -= 1
                 if parent_is_last_child:
                     offset = 0 if len(line_char) == 1 else 1
                     prefix += " " * (indent + 1 - offset - depth)
@@ -91,8 +87,6 @@ def _render_text_with_unicode(
             node_str += " " + node.licenses()
 
         result = [node_str]
-
-        children = tree.get_children(node.key)
         children_strings = [
             aux(
                 c,
@@ -108,8 +102,6 @@ def _render_text_with_unicode(
             for c in children
             if c.project_name not in cur_chain and depth + 1 <= max_depth
         ]
-
-        result += list(chain.from_iterable(children_strings))
         return result
 
     lines = chain.from_iterable([aux(p) for p in nodes])
