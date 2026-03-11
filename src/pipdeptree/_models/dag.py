@@ -257,7 +257,7 @@ class ReversedPackageDAG(PackageDAG):
 
     """
 
-    def reverse(self) -> PackageDAG:  # type: ignore[override]
+    def reverse(self) ->PackageDAG:
         """
         Reverse the already reversed DAG to get the PackageDAG again.
 
@@ -268,13 +268,15 @@ class ReversedPackageDAG(PackageDAG):
         child_keys = {r.key for r in chain.from_iterable(self._obj.values())}
         for k, vs in self._obj.items():
             for v in vs:
-                assert isinstance(v, DistPackage)
-                node = next((p for p in m if p.key == v.key), v.as_parent_of(None))
-                m[node].append(k)
+                # if v is already added to the dict, then ensure that
+                # we are using the same object. This check is required
+                # as we're using array mutation
+                node: DistPackage = next((p for p in m if p.key == v.key), v)
+                m[node].append(v.as_parent_of(k))
             if k.key not in child_keys:
-                assert isinstance(k, ReqPackage)
-                assert k.dist is not None
-                m[k.dist] = []
+                # k is a ReqPackage, we need its dist if it exists
+                if k.dist is not None:
+                    m[k.dist] = []
         return PackageDAG(dict(m))
 
 
