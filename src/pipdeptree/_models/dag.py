@@ -162,8 +162,6 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
             if any(fnmatch(node.key, e) for e in exclude):
                 continue
             if include is None:
-                stack.append(node)
-            else:
                 should_append = False
                 for i in include:
                     if fnmatch(node.key, i):
@@ -174,6 +172,8 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
                         should_append = True
                 if should_append:
                     stack.append(node)
+            else:
+                stack.append(node)
 
             while stack:
                 n = stack.pop()
