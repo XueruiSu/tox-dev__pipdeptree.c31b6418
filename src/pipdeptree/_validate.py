@@ -12,20 +12,21 @@ if TYPE_CHECKING:
     from ._models import DistPackage, PackageDAG, ReqPackage
 
 
-def validate(tree: PackageDAG) -> None:
-    # Before any reversing or filtering, show warnings to console, about possibly conflicting or cyclic deps if found
-    # and warnings are enabled (i.e. only if output is to be printed to console)
-    warning_printer = get_warning_printer()
-    if warning_printer.should_warn():
-        conflicts = conflicting_deps(tree)
-        if conflicts:
-            warning_printer.print_multi_line(
-                "Possibly conflicting dependencies found", lambda: render_conflicts_text(conflicts)
-            )
-
-        cycles = cyclic_deps(tree)
-        if cycles:
-            warning_printer.print_multi_line("Cyclic dependencies found", lambda: render_cycles_text(cycles))
+def validate(tree: PackageDAG) ->None:
+    """TODO: Implement this function"""
+    warn = get_warning_printer()
+    
+    # Check for conflicting dependencies
+    conflicts = conflicting_deps(tree)
+    if conflicts:
+        warn("Warning!!! Possible confusing dependencies found:")
+        render_conflicts_text(conflicts)
+    
+    # Check for cyclic dependencies
+    cycles = cyclic_deps(tree)
+    if cycles:
+        warn("Warning!!! Cyclic dependencies found:")
+        render_cycles_text(cycles)
 
 
 def conflicting_deps(tree: PackageDAG) -> dict[DistPackage, list[ReqPackage]]:
