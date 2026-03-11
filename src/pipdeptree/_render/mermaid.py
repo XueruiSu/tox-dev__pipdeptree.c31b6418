@@ -34,78 +34,77 @@ _RESERVED_IDS: Final[frozenset[str]] = frozenset(
 )
 
 
-def render_mermaid(tree: PackageDAG) -> str:  # noqa: C901
+def render_mermaid(tree: PackageDAG) -> str:
     """
     Produce a Mermaid flowchart from the dependency graph.
 
     :param tree: dependency graph
 
     """
-    # List of reserved keywords in Mermaid that cannot be used as node names.
-    # See: https://github.com/mermaid-js/mermaid/issues/4182#issuecomment-1454787806
-
-    node_ids_map: dict[str, str] = {}
-
-    def mermaid_id(key: str) -> str:
-        """Return a valid Mermaid node ID from a string."""
-        # If we have already seen this key, return the canonical ID.
-        canonical_id = node_ids_map.get(key)
-        if canonical_id is not None:
-            return canonical_id
-        # If the key is not a reserved keyword, return it as is, and update the map.
-        if key not in _RESERVED_IDS:
-            node_ids_map[key] = key
-            return key
-        # If the key is a reserved keyword, append a number to it.
-        for number in it.count():
-            new_id = f"{key}_{number}"
-            if new_id not in node_ids_map:
-                node_ids_map[key] = new_id
-                return new_id
-        raise NotImplementedError
-
-    # Use a sets to avoid duplicate entries.
-    nodes: set[str] = set()
-    edges: set[str] = set()
-
-    if isinstance(tree, ReversedPackageDAG):
-        for package, reverse_dependencies in tree.items():
-            assert isinstance(package, ReqPackage)
-            package_label = "\\n".join(
-                (package.project_name, "(missing)" if package.is_missing else package.installed_version),
-            )
-            package_key = mermaid_id(package.key)
-            nodes.add(f'{package_key}["{package_label}"]')
-            for reverse_dependency in reverse_dependencies:
-                assert isinstance(reverse_dependency, DistPackage)
-                edge_label = (
-                    reverse_dependency.req.version_spec if reverse_dependency.req is not None else None
-                ) or "any"
-                reverse_dependency_key = mermaid_id(reverse_dependency.key)
-                edges.add(f'{package_key} -- "{edge_label}" --> {reverse_dependency_key}')
-    else:
-        for package, dependencies in tree.items():
-            package_label = f"{package.project_name}\\n{package.version}"
-            package_key = mermaid_id(package.key)
-            nodes.add(f'{package_key}["{package_label}"]')
-            for dependency in dependencies:
-                edge_label = dependency.version_spec or "any"
-                dependency_key = mermaid_id(dependency.key)
-                if dependency.is_missing:
-                    dependency_label = f"{dependency.project_name}\\n(missing)"
-                    nodes.add(f'{dependency_key}["{dependency_label}"]:::missing')
-                    edges.add(f"{package_key} -.-> {dependency_key}")
-                else:
-                    edges.add(f'{package_key} -- "{edge_label}" --> {dependency_key}')
-
-    # Produce the Mermaid Markdown.
-    lines = [
-        "flowchart TD",
-        "classDef missing stroke-dasharray: 5",
-        *sorted(nodes),
-        *sorted(edges),
-    ]
-    return "".join(f"{'    ' if i else ''}{line}\n" for i, line in enumerate(lines))
+    lines = ["flowchart TD"]
+    
+    # Counter for generating unique IDs for reserved words
+    id_counter = it.count()
+    node_ids = {}
+    
+    def get_node_id(package) -> str:
+        """Generate a safe node ID for a package."""
+        if isinstance(package, DistPackage):
+            key = package.key
+        elif isinstance(package, ReqPackage):
+            key = package.key
+        else:
+            key = str(package)
+        
+        if key not in node_ids:
+            # Create a base ID from the key
+            base_id = key.replace("-", "_").replace(".", "_")
+            
+            # If it's a reserved word, add a suffix
+            if base_id in _RESERVED_IDS:
+                base_id = f"{base_id}_{next(id_counter)}"
+            
+            node_ids[key] = base_id
+        
+        return node_ids[key]
+    
+    def get_node_label(package) -> str:
+        """Get the display label for a package."""
+        if isinstance(package, DistPackage):
+            return f"{package.project_name} {package.version}"
+        elif isinstance(package, ReqPackage):
+            installed = f" {package.installed_version}" if package.installed_version else ""
+            return f"{package.project_name}{installed}"
+        else:
+            return str(package)
+    
+    # Collect all nodes and edges
+    nodes = set()
+    edges = []
+    
+    # Traverse the tree
+    for package, dependencies in tree.items():
+        parent_id = get_node_id(package)
+        parent_label = get_node_label(package)
+        nodes.add((parent_id, parent_label))
+        
+        for dep in dependencies:
+            dep_id = get_node_id(dep)
+            dep_label = get_node_label(dep)
+            nodes.add((dep_id, dep_label))
+            edges.append((parent_id, dep_id))
+    
+    # Generate node definitions
+    for node_id, node_label in sorted(nodes):
+        # Escape special characters in labels
+        safe_label = node_label.replace('"', '\\"')
+        lines.append(f'    {node_id}["{safe_label}"]')
+    
+    # Generate edge definitions
+    for parent_id, child_id in sorted(edges):
+        lines.append(f"    {parent_id} --> {child_id}")
+    
+    return "\n".join(lines)
 
 
 __all__ = [
