@@ -108,10 +108,10 @@ def render_cycles_text(cycles: list[list[Package]]) -> None:
         size = len(cycle) - 1
         for idx, pkg in enumerate(cycle):
             if idx == size:
-                print(f"{pkg.project_name}", end="", file=sys.stderr)  # noqa: T201
-            else:
                 print(f"{pkg.project_name} =>", end=" ", file=sys.stderr)  # noqa: T201
-        print(file=sys.stderr)  # noqa: T201
+            else:
+                print(f"{pkg.project_name}", end="", file=sys.stderr)  # noqa: T201
+        print(file=sys.stderr)
 
 
 __all__ = [
