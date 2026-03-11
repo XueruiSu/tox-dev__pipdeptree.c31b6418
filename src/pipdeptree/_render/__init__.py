@@ -14,24 +14,7 @@ if TYPE_CHECKING:
 
 
 def render(options: Options, tree: PackageDAG) -> None:
-    if options.json:
-        print(render_json(tree))  # noqa: T201
-    elif options.json_tree:
-        print(render_json_tree(tree))  # noqa: T201
-    elif options.mermaid:
-        print(render_mermaid(tree))  # noqa: T201
-    elif options.output_format:
-        assert options.output_format is not None
-        render_graphviz(tree, output_format=options.output_format, reverse=options.reverse)
-    else:
-        render_text(
-            tree,
-            max_depth=options.depth,
-            encoding=options.encoding_type,
-            list_all=options.all,
-            frozen=options.freeze,
-            include_license=options.license,
-        )
+    pass
 
 
 __all__ = [
