@@ -155,8 +155,6 @@ class DistPackage(Package):
         :returns: DistPackage instance
 
         """
-        if req is None and self.req is None:
-            return self
         return self.__class__(self._obj, req)
 
     def as_dict(self) -> dict[str, str]:
