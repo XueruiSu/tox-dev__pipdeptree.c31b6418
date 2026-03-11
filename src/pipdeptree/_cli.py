@@ -182,56 +182,59 @@ class EnumAction(Action):
 
     """
 
-    def __init__(  # noqa: PLR0913, PLR0917
-        self,
-        option_strings: list[str],
-        dest: str,
-        nargs: str | None = None,
-        const: Any | None = None,
-        default: Any | None = None,
-        type: Any | None = None,  # noqa: A002
-        choices: Any | None = None,
-        required: bool = False,  # noqa: FBT001, FBT002
-        help: str | None = None,  # noqa: A002
-        metavar: str | None = None,
-    ) -> None:
-        if not type or not issubclass(type, enum.Enum):
-            msg = "type must be a subclass of Enum"
-            raise TypeError(msg)
-        if not isinstance(default, str):
-            msg = "default must be defined with a string value"
-            raise TypeError(msg)
-
-        choices = tuple(e.name.lower() for e in type)
-        if default not in choices:
-            msg = "default value should be among the enum choices"
-            raise ValueError(msg)
-
+    def __init__(self, option_strings: list[str], dest: str, nargs: (str |
+        None)=None, const: (Any | None)=None, default: (Any | None)=None,
+        type: (Any | None)=None, choices: (Any | None)=None, required: bool
+        =False, help: (str | None)=None, metavar: (str | None)=None) ->None:
+        """TODO: Implement this function"""
+        # Validate that type is an Enum subclass
+        if type is not None and isinstance(type, type) and issubclass(type, enum.Enum):
+            # Extract enum member names as choices if not provided
+            if choices is None:
+                choices = tuple(member.value for member in type)
+            self._enum = type
+        else:
+            self._enum = None
+        
+        # Call parent constructor
         super().__init__(
             option_strings=option_strings,
             dest=dest,
             nargs=nargs,
             const=const,
             default=default,
-            type=None,  # We return None here so that we default to str.
+            type=None,  # We handle type conversion ourselves
             choices=choices,
             required=required,
             help=help,
-            metavar=metavar,
+            metavar=metavar
         )
 
-        self._enum = type
-
-    def __call__(
-        self,
-        parser: ArgumentParser,  # noqa: ARG002
-        namespace: Namespace,
-        value: Any,
-        option_string: str | None = None,  # noqa: ARG002
-    ) -> None:
-        value = value or self.default
-        value = next(e for e in self._enum if e.name.lower() == value)
-        setattr(namespace, self.dest, value)
+    def __call__(self, parser: ArgumentParser, namespace: Namespace, value:
+        Any, option_string: (str | None)=None) ->None:
+        """TODO: Implement this function"""
+        # If value is None and we have nargs='?', use const or default
+        if value is None:
+            if self.const is not None:
+                value = self.const
+            else:
+                value = self.default
+        
+        # Convert string value to Enum if enum type is set
+        if self._enum is not None and value is not None:
+            # Try to find the enum member by value
+            try:
+                enum_value = self._enum(value)
+            except ValueError:
+                # If that fails, try by name
+                try:
+                    enum_value = self._enum[value]
+                except KeyError:
+                    parser.error(f"invalid choice: {value!r} (choose from {', '.join(repr(m.value) for m in self._enum)})")
+                    return
+            setattr(namespace, self.dest, enum_value)
+        else:
+            setattr(namespace, self.dest, value)
 
 
 __all__ = [
