@@ -163,8 +163,6 @@ def get_options(args: Sequence[str] | None) -> Options:
         return parser.error("cannot use --exclude with --packages or --all")
     if parsed_args.license and parsed_args.freeze:
         return parser.error("cannot use --license with --freeze")
-    if parsed_args.path and (parsed_args.local_only or parsed_args.user_only):
-        return parser.error("cannot use --path with --user-only or --local-only")
 
     return cast(Options, parsed_args)
 
