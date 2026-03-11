@@ -67,25 +67,12 @@ def cyclic_deps(tree: PackageDAG) -> list[list[Package]]:
 
     """
 
-    def dfs(root: DistPackage, current: Package, visited: set[str], cdeps: list[Package]) -> bool:
-        if current.key not in visited:
-            visited.add(current.key)
-            current_dist = tree.get_node_as_parent(current.key)
-            if not current_dist:
-                return False
-
-            reqs = tree.get(current_dist)
-            if not reqs:
-                return False
-
-            for req in reqs:
-                if dfs(root, req, visited, cdeps):
-                    cdeps.append(current)
-                    return True
-        elif current.key == root.key:
-            cdeps.append(current)
-            return True
-        return False
+    for p in tree:
+        cdeps: list[Package] = []
+        visited: set[str] = set()
+        if dfs(p, p, visited, cdeps):
+            cdeps.reverse()
+            cycles.append(cdeps)
 
     cycles: list[list[Package]] = []
 
