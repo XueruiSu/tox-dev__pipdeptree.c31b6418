@@ -32,7 +32,8 @@ class WarningPrinter:
         self._has_warned = True
         print(line, file=sys.stderr)  # noqa: T201
 
-    def print_multi_line(self, summary: str, print_func: Callable[[], None], ignore_fail: bool = False) -> None:  # noqa: FBT001, FBT002
+    def print_multi_line(self, summary: str, print_func: Callable[[], None],
+        ignore_fail: bool=False) ->None:
         """
         Print a multi-line warning, delegating most of the printing logic to the caller.
 
@@ -40,13 +41,14 @@ class WarningPrinter:
         :param print_func: a callback that the caller passes that performs most of the multi-line printing
         :param ignore_fail: if True, this warning won't be a fail when `self.warning_type == WarningType.FAIL`
         """
-        print(f"Warning!!! {summary}:", file=sys.stderr)  # noqa: T201
+        if not self.should_warn():
+            return
+    
+        print(summary, file=sys.stderr)  # noqa: T201
         print_func()
-        if ignore_fail:
-            print("NOTE: This warning isn't a failure warning.", file=sys.stderr)  # noqa: T201
-        else:
+    
+        if not ignore_fail:
             self._has_warned = True
-        print("-" * 72, file=sys.stderr)  # noqa: T201
 
 
 _shared_warning_printer = WarningPrinter()
