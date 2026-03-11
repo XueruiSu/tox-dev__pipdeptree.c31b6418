@@ -38,9 +38,10 @@ class PipBaseDistributionAdapter:
 
     DIRECT_URL_METADATA_NAME = "direct_url.json"
 
-    def __init__(self, dist: Distribution) -> None:
+    def __init__(self, dist: Distribution) ->None:
+        """TODO: Implement this function"""
         self._dist = dist
-        self._raw_name = dist.metadata["Name"]
+        self._raw_name = dist.name
         self._version = Version(dist.version)
 
     @property
