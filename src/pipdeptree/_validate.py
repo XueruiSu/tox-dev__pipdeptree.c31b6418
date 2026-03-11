@@ -39,7 +39,6 @@ def conflicting_deps(tree: PackageDAG) -> dict[DistPackage, list[ReqPackage]]:
     :rtype: dict
 
     """
-    conflicting = defaultdict(list)
     for package, requires in tree.items():
         for req in requires:
             if req.is_conflicting():
