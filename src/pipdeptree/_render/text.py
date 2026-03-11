@@ -7,15 +7,9 @@ if TYPE_CHECKING:
     from pipdeptree._models import DistPackage, PackageDAG, ReqPackage
 
 
-def render_text(  # noqa: PLR0913
-    tree: PackageDAG,
-    *,
-    max_depth: float,
-    encoding: str,
-    list_all: bool = True,
-    frozen: bool = False,
-    include_license: bool = False,
-) -> None:
+def render_text(tree: PackageDAG, *, max_depth: float, encoding: str,
+    list_all: bool=True, frozen: bool=False, include_license: bool=False
+    ) ->None:
     """
     Print tree as text on console.
 
@@ -25,14 +19,16 @@ def render_text(  # noqa: PLR0913
     :returns: None
 
     """
-    tree = tree.sort()
-    nodes = list(tree.keys())
-    branch_keys = {r.key for r in chain.from_iterable(tree.values())}
-
-    if not list_all:
-        nodes = [p for p in nodes if p.key not in branch_keys]
-
-    if encoding in {"utf-8", "utf-16", "utf-32"}:
+    # Get the nodes to display
+    if list_all:
+        # Show all packages at root level
+        nodes = tree.get_node_as_root()
+    else:
+        # Show only packages that are sub-dependencies (have parents)
+        nodes = tree.get_node_as_parent()
+    
+    # Choose rendering function based on encoding
+    if encoding and encoding.lower() in ('utf-8', 'utf8', 'unicode'):
         _render_text_with_unicode(tree, nodes, max_depth, frozen, include_license)
     else:
         _render_text_without_unicode(tree, nodes, max_depth, frozen, include_license)
