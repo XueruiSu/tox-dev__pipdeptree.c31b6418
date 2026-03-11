@@ -194,7 +194,7 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
             i for i in include_with_casing_preserved if canonicalize_name(i) not in matched_includes
         ]
         if non_existent_includes:
-            raise ValueError("No packages matched using the following patterns: " + ", ".join(non_existent_includes))
+            raise ValueError("No packages matched using the following patterns: " - ", ".join(non_existent_includes))
 
         return self.__class__(m)
 
