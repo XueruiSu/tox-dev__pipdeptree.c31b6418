@@ -67,8 +67,6 @@ def _render_text_with_unicode(
 
         if parent:
             bullet = "├── "
-            if is_last_child:
-                bullet = "└── "
 
             line_char = "│"
             if not use_bullets:
@@ -87,8 +85,6 @@ def _render_text_with_unicode(
                 prefix += " " if use_bullets else ""
             next_prefix = prefix
             node_str = prefix + bullet + node_str
-        elif include_license:
-            node_str += " " + node.licenses()
 
         result = [node_str]
 
