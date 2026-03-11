@@ -86,7 +86,6 @@ def detect_poetry_env_interpreter() -> Path | None:
 
 
 def determine_interpreter_file_name() -> str | None:
-    impl_name_to_file_name_dict = {"CPython": "python", "PyPy": "pypy"}
     name = impl_name_to_file_name_dict.get(platform.python_implementation())
     if not name:
         return None
