@@ -26,33 +26,34 @@ def render_json_tree(tree: PackageDAG) -> str:
     :returns: json representation of the tree
 
     """
-    tree = tree.sort()
-    branch_keys = {r.key for r in chain.from_iterable(tree.values())}
-    nodes = [p for p in tree if p.key not in branch_keys]
-
-    def aux(
-        node: DistPackage | ReqPackage,
-        parent: DistPackage | ReqPackage | None = None,
-        cur_chain: list[str] | None = None,
-    ) -> dict[str, Any]:
-        if cur_chain is None:
-            cur_chain = [node.project_name]
-
-        d: dict[str, str | list[Any] | None] = node.as_dict()  # type: ignore[assignment]
-        if parent:
-            d["required_version"] = node.version_spec if isinstance(node, ReqPackage) and node.version_spec else "Any"
-        else:
-            d["required_version"] = d["installed_version"]
-
-        d["dependencies"] = [
-            aux(c, parent=node, cur_chain=[*cur_chain, c.project_name])
-            for c in tree.get_children(node.key)
-            if c.project_name not in cur_chain
-        ]
-
-        return d
-
-    return json.dumps([aux(p) for p in nodes], indent=4)
+    def package_to_dict(package: DistPackage, dependencies: list[ReqPackage]) -> dict[str, Any]:
+        """Convert a package and its dependencies to a dictionary."""
+        return {
+            "package_name": package.project_name,
+            "key": package.key,
+            "required_version": getattr(package, "required_version", None),
+            "installed_version": package.version,
+            "dependencies": [
+                package_to_dict(dep.dist, tree.get(dep.dist, []))
+                for dep in dependencies
+            ]
+        }
+    
+    # Get root packages (packages that are not dependencies of others)
+    all_packages = set(tree.keys())
+    dependencies = set(chain.from_iterable(
+        dep.dist for dep in deps
+        for deps in tree.values()
+    ))
+    root_packages = all_packages - dependencies
+    
+    # Build the tree starting from root packages
+    result = [
+        package_to_dict(package, tree.get(package, []))
+        for package in sorted(root_packages, key=lambda p: p.key)
+    ]
+    
+    return json.dumps(result, indent=4)
 
 
 __all__ = [
