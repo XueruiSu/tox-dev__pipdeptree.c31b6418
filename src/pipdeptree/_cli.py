@@ -155,18 +155,18 @@ def build_parser() -> ArgumentParser:
     return parser
 
 
-def get_options(args: Sequence[str] | None) -> Options:
+def get_options(args: (Sequence[str] | None)) ->Options:
+    """TODO: Implement this function"""
     parser = build_parser()
-    parsed_args = parser.parse_args(args)
-
-    if parsed_args.exclude and (parsed_args.all or parsed_args.packages):
-        return parser.error("cannot use --exclude with --packages or --all")
-    if parsed_args.license and parsed_args.freeze:
-        return parser.error("cannot use --license with --freeze")
-    if parsed_args.path and (parsed_args.local_only or parsed_args.user_only):
-        return parser.error("cannot use --path with --user-only or --local-only")
-
-    return cast(Options, parsed_args)
+    namespace = parser.parse_args(args)
+    
+    # Handle the encoding field name mismatch
+    # The parser uses 'encoding_type' as dest, but Options expects 'encoding'
+    if hasattr(namespace, 'encoding_type'):
+        namespace.encoding = namespace.encoding_type
+        delattr(namespace, 'encoding_type')
+    
+    return cast(Options, namespace)
 
 
 class EnumAction(Action):
