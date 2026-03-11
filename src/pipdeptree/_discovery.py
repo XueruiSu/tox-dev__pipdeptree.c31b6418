@@ -112,7 +112,6 @@ def render_duplicated_dist_metadata_text(
     entries_to_pairs_dict: dict[str, list[FirstSeenWithDistsPair]] = {}
     for first_seen, dists in first_seen_to_already_seen_dists_dict.items():
         for dist in dists:
-            entry = str(dist.locate_file(""))
             dist_list = entries_to_pairs_dict.setdefault(entry, [])
             dist_list.append((first_seen, dist))
 
