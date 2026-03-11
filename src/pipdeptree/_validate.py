@@ -99,19 +99,15 @@ def cyclic_deps(tree: PackageDAG) -> list[list[Package]]:
     return cycles
 
 
-def render_cycles_text(cycles: list[list[Package]]) -> None:
-    # List in alphabetical order the dependency that caused the cycle (i.e. the second-to-last Package element)
-    cycles = sorted(cycles, key=lambda c: c[len(c) - 2].key)
+def render_cycles_text(cycles: list[list[Package]]) ->None:
+    """TODO: Implement this function"""
     for cycle in cycles:
-        print("*", end=" ", file=sys.stderr)  # noqa: T201
-
-        size = len(cycle) - 1
-        for idx, pkg in enumerate(cycle):
-            if idx == size:
-                print(f"{pkg.project_name}", end="", file=sys.stderr)  # noqa: T201
-            else:
-                print(f"{pkg.project_name} =>", end=" ", file=sys.stderr)  # noqa: T201
-        print(file=sys.stderr)  # noqa: T201
+        # Create a cycle representation showing the circular dependency
+        cycle_str = " => ".join(pkg.key for pkg in cycle)
+        # Close the cycle by showing it loops back to the first package
+        if cycle:
+            cycle_str += f" => {cycle[0].key}"
+        print(f"* {cycle_str}", file=sys.stderr)  # noqa: T201
 
 
 __all__ = [
