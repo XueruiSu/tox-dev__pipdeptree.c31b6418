@@ -105,17 +105,15 @@ class DistPackage(Package):
 
         :raises InvalidRequirementError: If the metadata contains invalid requirement strings.
         """
-        for r in self._obj.requires or []:
+        requires = self._obj.requires
+        if requires is None:
+            return
+    
+        for req_str in requires:
             try:
-                req = Requirement(r)
+                yield Requirement(req_str)
             except InvalidRequirement:
-                raise InvalidRequirementError(r) from None
-            if not req.marker or req.marker.evaluate():
-                # Make sure that we're either dealing with a dependency that has no environment markers or does but
-                # are evaluated True against the existing environment (if it's False, it means they cannot be
-                # installed). "extra" markers are always evaluated False here which is what we want when retrieving
-                # only required dependencies.
-                yield req
+                raise InvalidRequirementError(req_str)
 
     @property
     def version(self) -> str:
