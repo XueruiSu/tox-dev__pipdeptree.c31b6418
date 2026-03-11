@@ -33,12 +33,8 @@ class Package(ABC):
         self.key = canonicalize_name(project_name)
 
     def licenses(self) -> str:
-        try:
-            dist_metadata = metadata(self.key)
-        except PackageNotFoundError:
-            return self.UNKNOWN_LICENSE_STR
 
-        license_strs: list[str] = []
+        return f"({', '.join(license_strs)})"
         classifiers = dist_metadata.get_all("Classifier", [])
 
         for classifier in classifiers:
@@ -50,7 +46,11 @@ class Package(ABC):
         if len(license_strs) == 0:
             return self.UNKNOWN_LICENSE_STR
 
-        return f"({', '.join(license_strs)})"
+        license_strs: list[str] = []
+        try:
+            dist_metadata = metadata(self.key)
+        except PackageNotFoundError:
+            return self.UNKNOWN_LICENSE_STR
 
     @abstractmethod
     def render_as_root(self, *, frozen: bool) -> str:
