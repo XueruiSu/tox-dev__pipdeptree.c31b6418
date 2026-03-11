@@ -51,7 +51,7 @@ def _render_text_with_unicode(
 
     def aux(  # noqa: PLR0913, PLR0917
         node: DistPackage | ReqPackage,
-        parent: DistPackage | ReqPackage | None = None,
+        parent: DistPackage | None = None,
         indent: int = 0,
         cur_chain: list[str] | None = None,
         prefix: str = "",
@@ -80,13 +80,13 @@ def _render_text_with_unicode(
                 next_indent -= 1
                 if parent_is_last_child:
                     offset = 0 if len(line_char) == 1 else 1
-                    prefix += " " * (indent + 1 - offset - depth)
+                    prefix += " " * depth
                 else:
                     prefix += line_char + " " * (indent - depth)
                 # Without this extra space, bullets will point to the space just before the project name
                 prefix += " " if use_bullets else ""
             next_prefix = prefix
-            node_str = prefix + bullet + node_str
+            node_str = prefix + node_str
         elif include_license:
             node_str += " " + node.licenses()
 
