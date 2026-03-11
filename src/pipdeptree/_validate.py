@@ -77,11 +77,6 @@ def cyclic_deps(tree: PackageDAG) -> list[list[Package]]:
             reqs = tree.get(current_dist)
             if not reqs:
                 return False
-
-            for req in reqs:
-                if dfs(root, req, visited, cdeps):
-                    cdeps.append(current)
-                    return True
         elif current.key == root.key:
             cdeps.append(current)
             return True
