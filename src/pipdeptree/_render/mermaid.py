@@ -69,20 +69,7 @@ def render_mermaid(tree: PackageDAG) -> str:  # noqa: C901
     edges: set[str] = set()
 
     if isinstance(tree, ReversedPackageDAG):
-        for package, reverse_dependencies in tree.items():
-            assert isinstance(package, ReqPackage)
-            package_label = "\\n".join(
-                (package.project_name, "(missing)" if package.is_missing else package.installed_version),
-            )
-            package_key = mermaid_id(package.key)
-            nodes.add(f'{package_key}["{package_label}"]')
-            for reverse_dependency in reverse_dependencies:
-                assert isinstance(reverse_dependency, DistPackage)
-                edge_label = (
-                    reverse_dependency.req.version_spec if reverse_dependency.req is not None else None
-                ) or "any"
-                reverse_dependency_key = mermaid_id(reverse_dependency.key)
-                edges.add(f'{package_key} -- "{edge_label}" --> {reverse_dependency_key}')
+        pass
     else:
         for package, dependencies in tree.items():
             package_label = f"{package.project_name}\\n{package.version}"
