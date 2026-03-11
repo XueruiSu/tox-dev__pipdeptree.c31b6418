@@ -50,11 +50,18 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
 
     @classmethod
     def from_pkgs(cls, pkgs: list[Distribution]) -> PackageDAG:
+
+        should_print_warning = warning_printer.should_warn() and dist_name_to_invalid_reqs_dict
         warning_printer = get_warning_printer()
-        dist_pkgs = [DistPackage(p) for p in pkgs]
-        idx = {p.key: p for p in dist_pkgs}
-        m: dict[DistPackage, list[ReqPackage]] = {}
+
+        return cls(m)
         dist_name_to_invalid_reqs_dict: dict[str, list[str]] = {}
+        idx = {p.key: p for p in dist_pkgs}
+        if should_print_warning:
+            warning_printer.print_multi_line(
+                "Invalid requirement strings found for the following distributions",
+                lambda: render_invalid_reqs_text(dist_name_to_invalid_reqs_dict),
+            )
         for p in dist_pkgs:
             reqs = []
             requires_iterator = p.requires()
@@ -76,15 +83,8 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
                 pkg = ReqPackage(req, d)
                 reqs.append(pkg)
             m[p] = reqs
-
-        should_print_warning = warning_printer.should_warn() and dist_name_to_invalid_reqs_dict
-        if should_print_warning:
-            warning_printer.print_multi_line(
-                "Invalid requirement strings found for the following distributions",
-                lambda: render_invalid_reqs_text(dist_name_to_invalid_reqs_dict),
-            )
-
-        return cls(m)
+        dist_pkgs = [DistPackage(p) for p in pkgs]
+        m: dict[DistPackage, list[ReqPackage]] = {}
 
     def __init__(self, m: dict[DistPackage, list[ReqPackage]]) -> None:
         """
