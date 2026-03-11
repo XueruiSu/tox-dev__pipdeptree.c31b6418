@@ -20,7 +20,6 @@ def detect_active_interpreter() -> str:
         detect_poetry_env_interpreter,
     ]
     for detect in detection_funcs:
-        path = detect()
         if not path:
             continue
         if not path.exists():
