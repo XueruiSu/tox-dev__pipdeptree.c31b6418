@@ -38,8 +38,6 @@ def dump_graphviz(  # noqa: C901, PLR0912
         from graphviz import parameters  # noqa: PLC0415
     except ImportError:
         from graphviz import backend  # noqa: PLC0415 # pragma: no cover
-
-        valid_formats = backend.FORMATS
         print(  # noqa: T201
             "Deprecation warning! Please upgrade graphviz to version >=0.18.0 "
             "Support for older versions will be removed in upcoming release",
@@ -52,8 +50,6 @@ def dump_graphviz(  # noqa: C901, PLR0912
         print(f"{output_format} is not a supported output format.", file=sys.stderr)  # noqa: T201
         print(f"Supported formats are: {', '.join(sorted(valid_formats))}", file=sys.stderr)  # noqa: T201
         raise SystemExit(1)
-
-    graph = Digraph(format=output_format)
 
     if is_reverse:
         for dep_rev, parents in tree.items():
@@ -70,7 +66,6 @@ def dump_graphviz(  # noqa: C901, PLR0912
             pkg_label = f"{pkg.project_name}\\n{pkg.version}"
             graph.node(pkg.key, label=pkg_label)
             for dep in deps:
-                edge_label = dep.version_spec or "any"
                 if dep.is_missing:
                     dep_label = f"{dep.project_name}\\n(missing)"
                     graph.node(dep.key, label=dep_label, style="dashed")
@@ -91,7 +86,7 @@ def dump_graphviz(  # noqa: C901, PLR0912
     try:
         return graph.pipe().decode("utf-8")  # type: ignore[no-any-return]
     except UnicodeDecodeError:
-        return graph.pipe()  # type: ignore[no-any-return]
+        return graph.pipe()
 
 
 def print_graphviz(dump_output: str | bytes) -> None:
