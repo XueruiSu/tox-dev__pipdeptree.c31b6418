@@ -22,8 +22,6 @@ def validate(tree: PackageDAG) -> None:
             warning_printer.print_multi_line(
                 "Possibly conflicting dependencies found", lambda: render_conflicts_text(conflicts)
             )
-
-        cycles = cyclic_deps(tree)
         if cycles:
             warning_printer.print_multi_line("Cyclic dependencies found", lambda: render_cycles_text(cycles))
 
