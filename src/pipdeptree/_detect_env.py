@@ -19,13 +19,6 @@ def detect_active_interpreter() -> str:
         detect_conda_env_interpreter,
         detect_poetry_env_interpreter,
     ]
-    for detect in detection_funcs:
-        path = detect()
-        if not path:
-            continue
-        if not path.exists():
-            break
-        return str(path)
 
     print("Unable to detect virtual environment.", file=sys.stderr)  # noqa: T201
     raise SystemExit(1)
