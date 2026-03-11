@@ -50,40 +50,30 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
 
     @classmethod
     def from_pkgs(cls, pkgs: list[Distribution]) -> PackageDAG:
-        warning_printer = get_warning_printer()
-        dist_pkgs = [DistPackage(p) for p in pkgs]
-        idx = {p.key: p for p in dist_pkgs}
-        m: dict[DistPackage, list[ReqPackage]] = {}
+        """TODO: Implement this function"""
+        dist_pkgs = {canonicalize_name(pkg.metadata["Name"]): DistPackage(pkg) for pkg in pkgs}
         dist_name_to_invalid_reqs_dict: dict[str, list[str]] = {}
-        for p in dist_pkgs:
-            reqs = []
-            requires_iterator = p.requires()
-            while True:
-                try:
-                    req = next(requires_iterator)
-                except InvalidRequirementError as err:
-                    # We can't work with invalid requirement strings. Let's warn the user about them.
-                    if warning_printer.should_warn():
-                        dist_name_to_invalid_reqs_dict.setdefault(p.project_name, []).append(str(err))
-                    continue
-                except StopIteration:
-                    break
-                d = idx.get(canonicalize_name(req.name))
-                # Distribution.requires only returns the name of requirements in the metadata file, which may not be the
-                # same as the name in PyPI. We should try to retain the original package names for requirements.
-                # See https://github.com/tox-dev/pipdeptree/issues/242
-                req.name = d.project_name if d is not None else req.name
-                pkg = ReqPackage(req, d)
-                reqs.append(pkg)
-            m[p] = reqs
-
-        should_print_warning = warning_printer.should_warn() and dist_name_to_invalid_reqs_dict
-        if should_print_warning:
-            warning_printer.print_multi_line(
-                "Invalid requirement strings found for the following distributions",
-                lambda: render_invalid_reqs_text(dist_name_to_invalid_reqs_dict),
-            )
-
+        m: dict[DistPackage, list[ReqPackage]] = {}
+        
+        for dist_pkg in dist_pkgs.values():
+            m[dist_pkg] = []
+            try:
+                requirements = dist_pkg.requires()
+            except InvalidRequirementError as e:
+                dist_name_to_invalid_reqs_dict[dist_pkg.project_name] = e.invalid_requirements
+                continue
+            
+            for req in requirements:
+                req_name = canonicalize_name(req.name)
+                if req_name in dist_pkgs:
+                    req_pkg = ReqPackage(req, dist_pkgs[req_name])
+                    m[dist_pkg].append(req_pkg)
+        
+        if dist_name_to_invalid_reqs_dict:
+            warn = get_warning_printer()
+            warn("Warning!!! Possibly conflicting dependencies found:")
+            render_invalid_reqs_text(dist_name_to_invalid_reqs_dict)
+        
         return cls(m)
 
     def __init__(self, m: dict[DistPackage, list[ReqPackage]]) -> None:
@@ -95,10 +85,10 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
         :rtype: NoneType
 
         """
-        self._obj: dict[DistPackage, list[ReqPackage]] = m
-        self._index: dict[str, DistPackage] = {p.key: p for p in list(self._obj)}
+        """TODO: Implement this function"""
+        self._obj = m
 
-    def get_node_as_parent(self, node_key: str) -> DistPackage | None:
+    def get_node_as_parent(self, node_key: str) -> (DistPackage | None):
         """
         Get the node from the keys of the dict representing the DAG.
 
@@ -109,10 +99,11 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
         :returns: node obj (as present in the keys of the dict)
 
         """
-        try:
-            return self._index[node_key]
-        except KeyError:
-            return None
+        """TODO: Implement this function"""
+        for k in self._obj.keys():
+            if k.key == node_key:
+                return k
+        return None
 
     def get_children(self, node_key: str) -> list[ReqPackage]:
         """
@@ -122,10 +113,14 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
         :returns: child nodes
 
         """
+        """TODO: Implement this function"""
         node = self.get_node_as_parent(node_key)
-        return self._obj[node] if node else []
+        if node is None:
+            return []
+        return self._obj.get(node, [])
 
-    def filter_nodes(self, include: list[str] | None, exclude: set[str] | None) -> PackageDAG:  # noqa: C901, PLR0912
+    def filter_nodes(self, include: (list[str] | None), exclude: (set[str] |
+        None)) -> PackageDAG:
         """
         Filter nodes in a graph by given parameters.
 
@@ -137,66 +132,45 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
         :returns: filtered version of the graph
 
         """
-        # If neither of the filters are specified, short circuit
-        if include is None and exclude is None:
-            return self
-
-        include_with_casing_preserved: list[str] = []
-        if include:
-            include_with_casing_preserved = include
-            include = [canonicalize_name(i) for i in include]
-        exclude = {canonicalize_name(s) for s in exclude} if exclude else set()
-
-        # Check for mutual exclusion of show_only and exclude sets
-        # after normalizing the values to lowercase
-        if include and exclude:
-            assert not (set(include) & exclude)
-
-        # Traverse the graph in a depth first manner and filter the
-        # nodes according to `show_only` and `exclude` sets
-        stack: deque[DistPackage] = deque()
-        m: dict[DistPackage, list[ReqPackage]] = {}
-        seen = set()
-        matched_includes: set[str] = set()
-        for node in self._obj:
-            if any(fnmatch(node.key, e) for e in exclude):
-                continue
-            if include is None:
-                stack.append(node)
-            else:
-                should_append = False
-                for i in include:
-                    if fnmatch(node.key, i):
-                        # Add all patterns that match with the node key. Otherwise if we break, patterns like py* or
-                        # pytest* (which both should match "pytest") may cause one pattern to be missed and will
-                        # raise an error
-                        matched_includes.add(i)
-                        should_append = True
-                if should_append:
-                    stack.append(node)
-
-            while stack:
-                n = stack.pop()
-                cldn = [c for c in self._obj[n] if not any(fnmatch(c.key, e) for e in exclude)]
-                m[n] = cldn
-                seen.add(n.key)
-                for c in cldn:
-                    if c.key not in seen:
-                        cld_node = self.get_node_as_parent(c.key)
-                        if cld_node:
-                            stack.append(cld_node)
-                        else:
-                            # It means there's no root node corresponding to the child node i.e.
-                            # a dependency is missing
-                            continue
-
-        non_existent_includes = [
-            i for i in include_with_casing_preserved if canonicalize_name(i) not in matched_includes
-        ]
-        if non_existent_includes:
-            raise ValueError("No packages matched using the following patterns: " + ", ".join(non_existent_includes))
-
-        return self.__class__(m)
+        """TODO: Implement this function"""
+        # If include is specified, start with those nodes and their descendants
+        if include is not None:
+            included_keys = set()
+            queue = deque(include)
+            
+            # Check if all include keys exist
+            for key in include:
+                if self.get_node_as_parent(key) is None:
+                    raise ValueError(f"Node key '{key}' does not exist in the graph")
+            
+            # BFS to find all descendants
+            while queue:
+                current_key = queue.popleft()
+                if current_key in included_keys:
+                    continue
+                included_keys.add(current_key)
+                
+                children = self.get_children(current_key)
+                for child in children:
+                    if child.key not in included_keys:
+                        queue.append(child.key)
+            
+            # Build filtered dict
+            filtered = {}
+            for node, children in self._obj.items():
+                if node.key in included_keys:
+                    filtered_children = [c for c in children if c.key in included_keys]
+                    filtered[node] = filtered_children
+        else:
+            filtered = dict(self._obj)
+        
+        # Apply exclude filter
+        if exclude is not None:
+            filtered = {k: [c for c in v if c.key not in exclude] 
+                       for k, v in filtered.items() 
+                       if k.key not in exclude}
+        
+        return PackageDAG(filtered)
 
     def reverse(self) -> ReversedPackageDAG:
         """
@@ -213,18 +187,25 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
         :returns: DAG in the reversed form
 
         """
+        """TODO: Implement this function"""
         m: defaultdict[ReqPackage, list[DistPackage]] = defaultdict(list)
-        child_keys = {r.key for r in chain.from_iterable(self._obj.values())}
-        for k, vs in self._obj.items():
-            for v in vs:
-                # if v is already added to the dict, then ensure that
-                # we are using the same object. This check is required
-                # as we're using array mutation
-                node: ReqPackage = next((p for p in m if p.key == v.key), v)
-                m[node].append(k.as_parent_of(v))
-            if k.key not in child_keys:
-                m[k.as_requirement()] = []
-        return ReversedPackageDAG(dict(m))  # type: ignore[arg-type]
+        
+        # Collect all child keys
+        child_keys = {c.key for children in self._obj.values() for c in children}
+        
+        for parent, children in self._obj.items():
+            for child in children:
+                # Find or create the ReqPackage node for the child
+                node = next((r for r in m if r.key == child.key), child)
+                m[node].append(parent)
+            
+            # If parent has no incoming edges, add it with empty list
+            if parent.key not in child_keys:
+                req_pkg = parent.as_req_of(None)
+                if req_pkg not in m:
+                    m[req_pkg] = []
+        
+        return ReversedPackageDAG(dict(m))
 
     def sort(self) -> PackageDAG:
         """
@@ -233,16 +214,21 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
         :returns: Instance of same class with dict
 
         """
-        return self.__class__({k: sorted(v) for k, v in sorted(self._obj.items())})
+        """TODO: Implement this function"""
+        sorted_items = sorted(self._obj.items(), key=lambda x: x[0].key)
+        sorted_dict = {k: sorted(v, key=lambda x: x.key) for k, v in sorted_items}
+        return PackageDAG(sorted_dict)
 
-    # Methods required by the abstract base class Mapping
-    def __getitem__(self, arg: DistPackage) -> list[ReqPackage] | None:  # type: ignore[override]
-        return self._obj.get(arg)
+    def __getitem__(self, arg: DistPackage) -> (list[ReqPackage] | None):
+        """TODO: Implement this function"""
+        return self._obj[arg]
 
     def __iter__(self) -> Iterator[DistPackage]:
-        return self._obj.__iter__()
+        """TODO: Implement this function"""
+        return iter(self._obj)
 
     def __len__(self) -> int:
+        """TODO: Implement this function"""
         return len(self._obj)
 
 
