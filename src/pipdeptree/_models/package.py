@@ -188,8 +188,10 @@ class ReqPackage(Package):
 
     def render_as_branch(self, *, frozen: bool) -> str:
         if not frozen:
-            req_ver = self.version_spec or "Any"
-            return f"{self.project_name} [required: {req_ver}, installed: {self.installed_version}]"
+            req_str = self.project_name
+            if self.version_spec:
+                req_str += self.version_spec
+            return f"{self.project_name}=={self.installed_version} [required: {req_str}]"
         return self.render_as_root(frozen=frozen)
 
     @property
