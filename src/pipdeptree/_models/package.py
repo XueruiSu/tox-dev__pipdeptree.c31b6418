@@ -84,7 +84,7 @@ class Package(ABC):
         return self.key < rhs.key
 
 
-class DistPackage(Package):
+class DistPackage():
     """
     Wrapper class for importlib.metadata.Distribution instances.
 
