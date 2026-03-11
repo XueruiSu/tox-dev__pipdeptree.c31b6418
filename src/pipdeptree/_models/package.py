@@ -138,11 +138,6 @@ class DistPackage(Package):
             return f"{self.project_name}=={self.version} [requires: {parent_str}]"
         return self.render_as_root(frozen=frozen)
 
-    def as_requirement(self) -> ReqPackage:
-        """Return a ReqPackage representation of this DistPackage."""
-        spec = f"{self.project_name}=={self.version}"
-        return ReqPackage(Requirement(spec), dist=self)
-
     def as_parent_of(self, req: ReqPackage | None) -> DistPackage:
         """
         Return a DistPackage instance associated to a requirement.
