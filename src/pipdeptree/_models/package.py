@@ -221,13 +221,19 @@ class ReqPackage(Package):
                 return v
         return self.dist.version
 
-    def is_conflicting(self) -> bool:
+    def is_conflicting(self) ->bool:
         """If installed version conflicts with required version."""
-        # unknown installed version is also considered conflicting
+        # If the package is missing, it's not conflicting (it's missing)
         if self.is_missing:
-            return True
-
-        return not self._obj.specifier.contains(self.installed_version, prereleases=True)
+            return False
+    
+        # If there's no version specifier, any version is acceptable
+        if not self._obj.specifier:
+            return False
+    
+        # Check if the installed version satisfies the specifier
+        # If it doesn't contain the installed version, there's a conflict
+        return self.installed_version not in self._obj.specifier
 
     @property
     def is_missing(self) -> bool:
