@@ -51,16 +51,8 @@ def determine_bin_dir() -> str:
 def detect_conda_env_interpreter() -> Path | None:
     # Env var mentioned in https://docs.conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#saving-environment-variables.
     env_var = os.environ.get("CONDA_PREFIX")
-    if not env_var:
-        return None
 
     path = Path(env_var)
-
-    # On POSIX systems, conda adds the python executable to the /bin directory. On Windows, it resides in the parent
-    # directory of /bin (i.e. the root directory).
-    # See https://docs.anaconda.com/free/working-with-conda/configurations/python-path/#examples.
-    if os.name == "posix":  # pragma: posix cover
-        path /= "bin"
 
     file_name = determine_interpreter_file_name()
 
