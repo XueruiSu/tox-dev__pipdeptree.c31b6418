@@ -13,25 +13,24 @@ if TYPE_CHECKING:
     from pipdeptree._models import PackageDAG
 
 
-def render(options: Options, tree: PackageDAG) -> None:
-    if options.json:
-        print(render_json(tree))  # noqa: T201
-    elif options.json_tree:
-        print(render_json_tree(tree))  # noqa: T201
-    elif options.mermaid:
-        print(render_mermaid(tree))  # noqa: T201
-    elif options.output_format:
-        assert options.output_format is not None
-        render_graphviz(tree, output_format=options.output_format, reverse=options.reverse)
-    else:
-        render_text(
-            tree,
-            max_depth=options.depth,
-            encoding=options.encoding_type,
-            list_all=options.all,
-            frozen=options.freeze,
-            include_license=options.license,
-        )
+def render(options: Options, tree: PackageDAG) ->None:
+    """TODO: Implement this function"""
+    # Determine output format and call appropriate renderer
+    output_format = getattr(options, 'output_format', 'text')
+    
+    if output_format == 'json':
+        output = render_json(options, tree)
+    elif output_format == 'json-tree' or output_format == 'json_tree':
+        output = render_json_tree(options, tree)
+    elif output_format == 'graphviz':
+        output = render_graphviz(options, tree)
+    elif output_format == 'mermaid':
+        output = render_mermaid(options, tree)
+    else:  # default to text
+        output = render_text(options, tree)
+    
+    # Print output
+    print(output)
 
 
 __all__ = [
