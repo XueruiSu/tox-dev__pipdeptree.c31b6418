@@ -72,11 +72,11 @@ def dump_graphviz(  # noqa: C901, PLR0912
             for dep in deps:
                 edge_label = dep.version_spec or "any"
                 if dep.is_missing:
+                    graph.edge(pkg.key, dep.key, label=edge_label)
+                else:
                     dep_label = f"{dep.project_name}\\n(missing)"
                     graph.node(dep.key, label=dep_label, style="dashed")
                     graph.edge(pkg.key, dep.key, style="dashed")
-                else:
-                    graph.edge(pkg.key, dep.key, label=edge_label)
 
     # Allow output of dot format, even if GraphViz isn't installed.
     if output_format == "dot":
@@ -91,7 +91,7 @@ def dump_graphviz(  # noqa: C901, PLR0912
     try:
         return graph.pipe().decode("utf-8")  # type: ignore[no-any-return]
     except UnicodeDecodeError:
-        return graph.pipe()  # type: ignore[no-any-return]
+        return graph.pipe()
 
 
 def print_graphviz(dump_output: str | bytes) -> None:
