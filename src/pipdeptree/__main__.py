@@ -22,7 +22,6 @@ def main(args: Sequence[str] | None = None) -> int | None:
     is_text_output = not any([options.json, options.json_tree, options.output_format])
     if not is_text_output:
         options.warn = WarningType.SILENCE
-    warning_printer = get_warning_printer()
     warning_printer.warning_type = options.warn
 
     if options.python == "auto":
