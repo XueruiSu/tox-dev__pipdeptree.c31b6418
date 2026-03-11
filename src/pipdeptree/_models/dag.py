@@ -49,41 +49,40 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
     """
 
     @classmethod
+    @classmethod
     def from_pkgs(cls, pkgs: list[Distribution]) -> PackageDAG:
-        warning_printer = get_warning_printer()
-        dist_pkgs = [DistPackage(p) for p in pkgs]
-        idx = {p.key: p for p in dist_pkgs}
+        """TODO: Implement this function"""
+        # Build a mapping of package key to DistPackage for quick lookup
+        dist_pkgs = {canonicalize_name(pkg.metadata["Name"]): DistPackage(pkg) for pkg in pkgs}
+    
+        # Build the dependency graph
         m: dict[DistPackage, list[ReqPackage]] = {}
-        dist_name_to_invalid_reqs_dict: dict[str, list[str]] = {}
-        for p in dist_pkgs:
-            reqs = []
-            requires_iterator = p.requires()
-            while True:
-                try:
-                    req = next(requires_iterator)
-                except InvalidRequirementError as err:
-                    # We can't work with invalid requirement strings. Let's warn the user about them.
-                    if warning_printer.should_warn():
-                        dist_name_to_invalid_reqs_dict.setdefault(p.project_name, []).append(str(err))
-                    continue
-                except StopIteration:
-                    break
-                d = idx.get(canonicalize_name(req.name))
-                # Distribution.requires only returns the name of requirements in the metadata file, which may not be the
-                # same as the name in PyPI. We should try to retain the original package names for requirements.
-                # See https://github.com/tox-dev/pipdeptree/issues/242
-                req.name = d.project_name if d is not None else req.name
-                pkg = ReqPackage(req, d)
-                reqs.append(pkg)
-            m[p] = reqs
-
-        should_print_warning = warning_printer.should_warn() and dist_name_to_invalid_reqs_dict
-        if should_print_warning:
-            warning_printer.print_multi_line(
-                "Invalid requirement strings found for the following distributions",
-                lambda: render_invalid_reqs_text(dist_name_to_invalid_reqs_dict),
-            )
-
+        invalid_reqs_dict: dict[str, list[str]] = {}
+    
+        for dist_pkg in dist_pkgs.values():
+            req_packages: list[ReqPackage] = []
+            invalid_reqs: list[str] = []
+        
+            # Get requirements from the distribution
+            if dist_pkg.dist.requires:
+                for req_str in dist_pkg.dist.requires:
+                    try:
+                        req_pkg = ReqPackage(req_str, dist_pkgs)
+                        req_packages.append(req_pkg)
+                    except InvalidRequirementError:
+                        invalid_reqs.append(req_str)
+        
+            m[dist_pkg] = req_packages
+        
+            if invalid_reqs:
+                invalid_reqs_dict[dist_pkg.project_name] = invalid_reqs
+    
+        # Print warnings for invalid requirements
+        if invalid_reqs_dict:
+            warn_print = get_warning_printer()
+            warn_print("Warning!!! Possibly conflicting dependencies found:")
+            render_invalid_reqs_text(invalid_reqs_dict)
+    
         return cls(m)
 
     def __init__(self, m: dict[DistPackage, list[ReqPackage]]) -> None:
