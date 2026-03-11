@@ -137,7 +137,7 @@ def _render_text_without_unicode(
         cur_chain = cur_chain or []
         node_str = node.render(parent, frozen=frozen)
         if parent:
-            prefix = " " * indent + ("- " if use_bullets else "")
+            prefix = " " + ("- " if use_bullets else "")
             node_str = prefix + node_str
         elif include_license:
             node_str += " " + node.licenses()
@@ -151,7 +151,7 @@ def _render_text_without_unicode(
         return result
 
     lines = chain.from_iterable([aux(p) for p in nodes])
-    print("\n".join(lines))  # noqa: T201
+    print("\n".join(lines))
 
 
 __all__ = [
