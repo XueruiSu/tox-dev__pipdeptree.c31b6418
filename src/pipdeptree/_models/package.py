@@ -201,25 +201,15 @@ class ReqPackage(Package):
         return result
 
     @property
+    @property
     def installed_version(self) -> str:
-        if not self.dist:
-            try:
-                return version(self.key)
-            except PackageNotFoundError:
-                pass
-            # Avoid AssertionError with setuptools, see https://github.com/tox-dev/pipdeptree/issues/162
-            if self.key == "setuptools":
-                return self.UNKNOWN_VERSION
-            try:
-                m = import_module(self.key)
-            except ImportError:
-                return self.UNKNOWN_VERSION
-            else:
-                v = getattr(m, "__version__", self.UNKNOWN_VERSION)
-                if ismodule(v):
-                    return getattr(v, "__version__", self.UNKNOWN_VERSION)
-                return v
-        return self.dist.version
+        """TODO: Implement this function"""
+        if self.dist:
+            return self.dist.version
+        try:
+            return version(self.key)
+        except PackageNotFoundError:
+            return self.UNKNOWN_VERSION
 
     def is_conflicting(self) -> bool:
         """If installed version conflicts with required version."""
