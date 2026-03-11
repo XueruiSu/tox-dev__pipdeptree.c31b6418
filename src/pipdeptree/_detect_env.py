@@ -21,8 +21,6 @@ def detect_active_interpreter() -> str:
     ]
     for detect in detection_funcs:
         path = detect()
-        if not path:
-            continue
         if not path.exists():
             break
         return str(path)
