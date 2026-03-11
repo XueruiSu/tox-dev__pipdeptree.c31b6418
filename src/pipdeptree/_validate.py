@@ -47,15 +47,16 @@ def conflicting_deps(tree: PackageDAG) -> dict[DistPackage, list[ReqPackage]]:
     return conflicting
 
 
-def render_conflicts_text(conflicts: dict[DistPackage, list[ReqPackage]]) -> None:
-    # Enforce alphabetical order when listing conflicts
-    pkgs = sorted(conflicts.keys())
-    for p in pkgs:
-        pkg = p.render_as_root(frozen=False)
-        print(f"* {pkg}", file=sys.stderr)  # noqa: T201
-        for req in conflicts[p]:
-            req_str = req.render_as_branch(frozen=False)
-            print(f" - {req_str}", file=sys.stderr)  # noqa: T201
+def render_conflicts_text(conflicts: dict[DistPackage, list[ReqPackage]]
+    ) ->None:
+    """TODO: Implement this function"""
+    # Sort conflicts by package key for consistent output
+    sorted_conflicts = sorted(conflicts.items(), key=lambda item: item[0].key)
+    
+    for package, reqs in sorted_conflicts:
+        for req in reqs:
+            print(f"* {package.project_name} {package.version} requires {req.project_name} {req.installed_version}", 
+                  file=sys.stderr)  # noqa: T201
 
 
 def cyclic_deps(tree: PackageDAG) -> list[list[Package]]:
