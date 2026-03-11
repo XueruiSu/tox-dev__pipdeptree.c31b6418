@@ -193,12 +193,10 @@ class ReqPackage(Package):
         return self.render_as_root(frozen=frozen)
 
     @property
-    def version_spec(self) -> str | None:
-        result = None
-        specs = sorted(map(str, self._obj.specifier), reverse=True)  # `reverse` makes '>' prior to '<'
-        if specs:
-            result = ",".join(specs)
-        return result
+    def version_spec(self) -> (str | None):
+        """TODO: Implement this function"""
+        spec_str = str(self._obj.specifier)
+        return spec_str if spec_str else None
 
     @property
     def installed_version(self) -> str:
