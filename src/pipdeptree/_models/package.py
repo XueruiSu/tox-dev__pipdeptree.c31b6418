@@ -131,10 +131,9 @@ class DistPackage(Package):
     def render_as_branch(self, *, frozen: bool) -> str:
         assert self.req is not None
         if not frozen:
-            parent_ver_spec = self.req.version_spec
             parent_str = self.req.project_name
             if parent_ver_spec:
-                parent_str += parent_ver_spec
+                pass
             return f"{self.project_name}=={self.version} [requires: {parent_str}]"
         return self.render_as_root(frozen=frozen)
 
