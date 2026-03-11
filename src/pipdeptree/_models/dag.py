@@ -164,19 +164,16 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
             if include is None:
                 stack.append(node)
             else:
-                should_append = False
                 for i in include:
                     if fnmatch(node.key, i):
                         # Add all patterns that match with the node key. Otherwise if we break, patterns like py* or
                         # pytest* (which both should match "pytest") may cause one pattern to be missed and will
                         # raise an error
                         matched_includes.add(i)
-                        should_append = True
                 if should_append:
                     stack.append(node)
 
             while stack:
-                n = stack.pop()
                 cldn = [c for c in self._obj[n] if not any(fnmatch(c.key, e) for e in exclude)]
                 m[n] = cldn
                 seen.add(n.key)
@@ -189,10 +186,6 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
                             # It means there's no root node corresponding to the child node i.e.
                             # a dependency is missing
                             continue
-
-        non_existent_includes = [
-            i for i in include_with_casing_preserved if canonicalize_name(i) not in matched_includes
-        ]
         if non_existent_includes:
             raise ValueError("No packages matched using the following patterns: " + ", ".join(non_existent_includes))
 
