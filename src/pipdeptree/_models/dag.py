@@ -86,17 +86,11 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
 
         return cls(m)
 
-    def __init__(self, m: dict[DistPackage, list[ReqPackage]]) -> None:
-        """
-        Initialize the PackageDAG object.
-
-        :param dict m: dict of node objects (refer class docstring)
-        :returns: None
-        :rtype: NoneType
-
-        """
-        self._obj: dict[DistPackage, list[ReqPackage]] = m
-        self._index: dict[str, DistPackage] = {p.key: p for p in list(self._obj)}
+    def get_node_as_parent(self, node_key: str) -> DistPackage | None:
+        try:
+            return self._index[node_key]
+        except KeyError:
+            return None
 
     def get_node_as_parent(self, node_key: str) -> DistPackage | None:
         """
