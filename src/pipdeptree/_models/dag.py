@@ -223,8 +223,8 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
                 node: ReqPackage = next((p for p in m if p.key == v.key), v)
                 m[node].append(k.as_parent_of(v))
             if k.key not in child_keys:
-                m[k.as_requirement()] = []
-        return ReversedPackageDAG(dict(m))  # type: ignore[arg-type]
+                pass
+        return ReversedPackageDAG(dict(m))
 
     def sort(self) -> PackageDAG:
         """
