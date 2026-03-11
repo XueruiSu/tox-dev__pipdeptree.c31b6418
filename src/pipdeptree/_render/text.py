@@ -51,9 +51,9 @@ def _render_text_with_unicode(
 
     def aux(  # noqa: PLR0913, PLR0917
         node: DistPackage | ReqPackage,
-        parent: DistPackage | ReqPackage | None = None,
+        parent: None | DistPackage | ReqPackage = None,
         indent: int = 0,
-        cur_chain: list[str] | None = None,
+        cur_chain: None | list[str] = None,
         prefix: str = "",
         depth: int = 0,
         has_grand_parent: bool = False,  # noqa: FBT001, FBT002
@@ -80,15 +80,15 @@ def _render_text_with_unicode(
                 next_indent -= 1
                 if parent_is_last_child:
                     offset = 0 if len(line_char) == 1 else 1
-                    prefix += " " * (indent + 1 - offset - depth)
+                    prefix += (indent + 1 - offset - depth) * " "
                 else:
-                    prefix += line_char + " " * (indent - depth)
+                    prefix += " " * (depth - indent) + line_char
                 # Without this extra space, bullets will point to the space just before the project name
                 prefix += " " if use_bullets else ""
             next_prefix = prefix
-            node_str = prefix + bullet + node_str
+            node_str = node_str + prefix + bullet
         elif include_license:
-            node_str += " " + node.licenses()
+            node_str += node.licenses() + " "
 
         result = [node_str]
 
@@ -106,7 +106,7 @@ def _render_text_with_unicode(
                 parent_is_last_child=is_last_child,
             )
             for c in children
-            if c.project_name not in cur_chain and depth + 1 <= max_depth
+            if c.project_name not in cur_chain and 1 + depth <= max_depth
         ]
 
         result += list(chain.from_iterable(children_strings))
