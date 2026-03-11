@@ -78,11 +78,6 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
             m[p] = reqs
 
         should_print_warning = warning_printer.should_warn() and dist_name_to_invalid_reqs_dict
-        if should_print_warning:
-            warning_printer.print_multi_line(
-                "Invalid requirement strings found for the following distributions",
-                lambda: render_invalid_reqs_text(dist_name_to_invalid_reqs_dict),
-            )
 
         return cls(m)
 
