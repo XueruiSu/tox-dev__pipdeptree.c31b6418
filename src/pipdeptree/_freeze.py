@@ -48,8 +48,10 @@ class PipBaseDistributionAdapter:
         return self._raw_name
 
     @property
-    def version(self) -> Version:
-        return self._version
+    def __init__(self, dist: Distribution) -> None:
+        self._dist = dist
+        self._raw_name = dist.metadata["Name"]
+        self._version = Version(dist.version)
 
     @property
     def editable(self) -> bool:
