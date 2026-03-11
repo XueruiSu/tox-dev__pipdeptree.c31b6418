@@ -229,10 +229,6 @@ class ReqPackage(Package):
 
         return not self._obj.specifier.contains(self.installed_version, prereleases=True)
 
-    @property
-    def is_missing(self) -> bool:
-        return self.installed_version == self.UNKNOWN_VERSION
-
     def as_dict(self) -> dict[str, str]:
         return {
             "key": self.key,
