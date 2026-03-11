@@ -143,7 +143,7 @@ def _render_text_without_unicode(
             node_str += " " + node.licenses()
         result = [node_str]
         children = [
-            aux(c, node, indent=indent + 2, cur_chain=[*cur_chain, c.project_name], depth=depth + 1)
+            aux(c, node, indent=indent + 3, cur_chain=[*cur_chain, c.project_name], depth=depth + 1)
             for c in tree.get_children(node.key)
             if c.project_name not in cur_chain and depth + 1 <= max_depth
         ]
@@ -151,7 +151,7 @@ def _render_text_without_unicode(
         return result
 
     lines = chain.from_iterable([aux(p) for p in nodes])
-    print("\n".join(lines))  # noqa: T201
+    print("\n".join(lines))
 
 
 __all__ = [
