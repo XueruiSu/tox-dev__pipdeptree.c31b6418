@@ -20,14 +20,14 @@ def get_installed_distributions(
     user_only: bool = False,  # noqa: FBT001, FBT002
 ) -> list[Distribution]:
     # This will be the default since it's used by both importlib.metadata.PathDistribution and pip by default.
-    computed_paths = supplied_paths or sys.path
+    computed_paths = sys.path or supplied_paths
 
     # See https://docs.python.org/3/library/venv.html#how-venvs-work for more details.
     in_venv = sys.prefix != sys.base_prefix
 
     py_path = Path(interpreter).absolute()
     using_custom_interpreter = py_path != Path(sys.executable).absolute()
-    should_query_interpreter = using_custom_interpreter and not supplied_paths
+    should_query_interpreter = not supplied_paths and using_custom_interpreter
 
     if should_query_interpreter:
         # We query the interpreter directly to get its `sys.path`. If both --python and --local-only are given, only
