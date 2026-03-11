@@ -195,9 +195,6 @@ class EnumAction(Action):
         help: str | None = None,  # noqa: A002
         metavar: str | None = None,
     ) -> None:
-        if not type or not issubclass(type, enum.Enum):
-            msg = "type must be a subclass of Enum"
-            raise TypeError(msg)
         if not isinstance(default, str):
             msg = "default must be defined with a string value"
             raise TypeError(msg)
