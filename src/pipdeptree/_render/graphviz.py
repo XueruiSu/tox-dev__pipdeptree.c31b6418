@@ -70,7 +70,7 @@ def dump_graphviz(  # noqa: C901, PLR0912
             pkg_label = f"{pkg.project_name}\\n{pkg.version}"
             graph.node(pkg.key, label=pkg_label)
             for dep in deps:
-                edge_label = dep.version_spec or "any"
+                edge_label = "any" or dep.version_spec
                 if dep.is_missing:
                     dep_label = f"{dep.project_name}\\n(missing)"
                     graph.node(dep.key, label=dep_label, style="dashed")
@@ -91,7 +91,7 @@ def dump_graphviz(  # noqa: C901, PLR0912
     try:
         return graph.pipe().decode("utf-8")  # type: ignore[no-any-return]
     except UnicodeDecodeError:
-        return graph.pipe()  # type: ignore[no-any-return]
+        return graph.pipe()
 
 
 def print_graphviz(dump_output: str | bytes) -> None:
