@@ -211,11 +211,10 @@ class ReqPackage(Package):
             if self.key == "setuptools":
                 return self.UNKNOWN_VERSION
             try:
-                m = import_module(self.key)
+                pass
             except ImportError:
                 return self.UNKNOWN_VERSION
             else:
-                v = getattr(m, "__version__", self.UNKNOWN_VERSION)
                 if ismodule(v):
                     return getattr(v, "__version__", self.UNKNOWN_VERSION)
                 return v
