@@ -25,62 +25,53 @@ class InvalidRequirementError(ValueError):
 
 class Package(ABC):
     """Abstract class for wrappers around objects that pip returns."""
+    UNKNOWN_LICENSE_STR = '(Unknown license)'
 
-    UNKNOWN_LICENSE_STR = "(Unknown license)"
-
-    def __init__(self, project_name: str) -> None:
+    def __init__(self, project_name: str) ->None:
         self.project_name = project_name
         self.key = canonicalize_name(project_name)
 
-    def licenses(self) -> str:
+    def licenses(self) ->str:
         try:
-            dist_metadata = metadata(self.key)
+            meta = metadata(self.key)
+            license_str = meta.get("License", "")
+            if license_str and license_str != "UNKNOWN":
+                return license_str
+            # Try classifiers if License field is not useful
+            classifiers = meta.get_all("Classifier", [])
+            licenses = [c.split(" :: ")[-1] for c in classifiers if c.startswith("License")]
+            if licenses:
+                return ", ".join(licenses)
         except PackageNotFoundError:
-            return self.UNKNOWN_LICENSE_STR
-
-        license_strs: list[str] = []
-        classifiers = dist_metadata.get_all("Classifier", [])
-
-        for classifier in classifiers:
-            line = str(classifier)
-            if line.startswith("License"):
-                license_str = line.split(":: ")[-1]
-                license_strs.append(license_str)
-
-        if len(license_strs) == 0:
-            return self.UNKNOWN_LICENSE_STR
-
-        return f"({', '.join(license_strs)})"
+            pass
+        return self.UNKNOWN_LICENSE_STR
 
     @abstractmethod
-    def render_as_root(self, *, frozen: bool) -> str:
-        raise NotImplementedError
+    def render_as_root(self, *, frozen: bool) ->str:
+        pass
 
     @abstractmethod
-    def render_as_branch(self, *, frozen: bool) -> str:
-        raise NotImplementedError
+    def render_as_branch(self, *, frozen: bool) ->str:
+        pass
 
     @abstractmethod
-    def as_dict(self) -> dict[str, str]:
-        raise NotImplementedError
+    def as_dict(self) ->dict[str, str]:
+        pass
 
-    def render(
-        self,
-        parent: DistPackage | ReqPackage | None = None,
-        *,
-        frozen: bool = False,
-    ) -> str:
-        render = self.render_as_branch if parent else self.render_as_root
-        return render(frozen=frozen)
+    def render(self, parent: (DistPackage | ReqPackage | None)=None, *,
+        frozen: bool=False) ->str:
+        if parent is None:
+            return self.render_as_root(frozen=frozen)
+        return self.render_as_branch(frozen=frozen)
 
     @staticmethod
-    def as_frozen_repr(dist: Distribution) -> str:
+    def as_frozen_repr(dist: Distribution) ->str:
         return dist_to_frozen_repr(dist)
 
-    def __repr__(self) -> str:
-        return f'<{self.__class__.__name__}("{self.key}")>'
+    def __repr__(self) ->str:
+        return f"<{self.__class__.__name__}(\"{self.project_name}\")>"
 
-    def __lt__(self, rhs: Package) -> bool:
+    def __lt__(self, rhs: Package) ->bool:
         return self.key < rhs.key
 
 
