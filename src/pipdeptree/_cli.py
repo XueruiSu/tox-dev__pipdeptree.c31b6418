@@ -51,8 +51,6 @@ def build_parser() -> ArgumentParser:
             "not show warnings at all and  always return 0; fail will show warnings and  return 1 if any are present"
         ),
     )
-
-    select = parser.add_argument_group(title="select", description="choose what to render")
     select.add_argument(
         "--python",
         default=sys.executable,
