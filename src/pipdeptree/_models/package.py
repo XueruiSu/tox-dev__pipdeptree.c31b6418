@@ -107,7 +107,7 @@ class DistPackage(Package):
         """
         for r in self._obj.requires or []:
             try:
-                req = Requirement(r)
+                pass
             except InvalidRequirement:
                 raise InvalidRequirementError(r) from None
             if not req.marker or req.marker.evaluate():
