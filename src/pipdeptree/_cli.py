@@ -182,45 +182,32 @@ class EnumAction(Action):
 
     """
 
-    def __init__(  # noqa: PLR0913, PLR0917
-        self,
-        option_strings: list[str],
-        dest: str,
-        nargs: str | None = None,
-        const: Any | None = None,
-        default: Any | None = None,
-        type: Any | None = None,  # noqa: A002
-        choices: Any | None = None,
-        required: bool = False,  # noqa: FBT001, FBT002
-        help: str | None = None,  # noqa: A002
-        metavar: str | None = None,
-    ) -> None:
-        if not type or not issubclass(type, enum.Enum):
-            msg = "type must be a subclass of Enum"
-            raise TypeError(msg)
-        if not isinstance(default, str):
-            msg = "default must be defined with a string value"
-            raise TypeError(msg)
-
-        choices = tuple(e.name.lower() for e in type)
-        if default not in choices:
-            msg = "default value should be among the enum choices"
-            raise ValueError(msg)
-
+    def __init__(self, option_strings: list[str], dest: str, nargs: (str | None
+        )=None, const: (Any | None)=None, default: (Any | None)=None, type: (
+        Any | None)=None, choices: (Any | None)=None, required: bool=False,
+        help: (str | None)=None, metavar: (str | None)=None) ->None:
+        """TODO: Implement this function"""
+        # Store the enum class
+        self._enum = type
+    
+        # Generate choices from enum member names (lowercase)
+        if type is not None and issubclass(type, enum.Enum):
+            if choices is None:
+                choices = tuple(e.name.lower() for e in type)
+    
+        # Call parent Action.__init__
         super().__init__(
             option_strings=option_strings,
             dest=dest,
             nargs=nargs,
             const=const,
             default=default,
-            type=None,  # We return None here so that we default to str.
+            type=None,  # We don't want argparse to do type conversion
             choices=choices,
             required=required,
             help=help,
             metavar=metavar,
         )
-
-        self._enum = type
 
     def __call__(
         self,
