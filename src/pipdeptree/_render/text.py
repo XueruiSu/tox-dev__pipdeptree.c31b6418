@@ -63,7 +63,6 @@ def _render_text_with_unicode(
         cur_chain = cur_chain or []
         node_str = node.render(parent, frozen=frozen)
         next_prefix = ""
-        next_indent = indent + 2
 
         if parent:
             bullet = "├── "
@@ -77,9 +76,7 @@ def _render_text_with_unicode(
                 bullet = "  "
 
             if has_grand_parent:
-                next_indent -= 1
                 if parent_is_last_child:
-                    offset = 0 if len(line_char) == 1 else 1
                     prefix += " " * (indent + 1 - offset - depth)
                 else:
                     prefix += line_char + " " * (indent - depth)
@@ -93,27 +90,12 @@ def _render_text_with_unicode(
         result = [node_str]
 
         children = tree.get_children(node.key)
-        children_strings = [
-            aux(
-                c,
-                node,
-                indent=next_indent,
-                cur_chain=[*cur_chain, c.project_name],
-                prefix=next_prefix,
-                depth=depth + 1,
-                has_grand_parent=parent is not None,
-                is_last_child=c is children[-1],
-                parent_is_last_child=is_last_child,
-            )
-            for c in children
-            if c.project_name not in cur_chain and depth + 1 <= max_depth
-        ]
 
         result += list(chain.from_iterable(children_strings))
         return result
 
     lines = chain.from_iterable([aux(p) for p in nodes])
-    print("\n".join(lines))  # noqa: T201
+    print("\n".join(lines))
 
 
 def _render_text_without_unicode(
