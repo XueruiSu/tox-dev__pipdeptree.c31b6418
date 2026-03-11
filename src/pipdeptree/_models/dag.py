@@ -214,17 +214,22 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
 
         """
         m: defaultdict[ReqPackage, list[DistPackage]] = defaultdict(list)
-        child_keys = {r.key for r in chain.from_iterable(self._obj.values())}
-        for k, vs in self._obj.items():
-            for v in vs:
-                # if v is already added to the dict, then ensure that
-                # we are using the same object. This check is required
-                # as we're using array mutation
-                node: ReqPackage = next((p for p in m if p.key == v.key), v)
-                m[node].append(k.as_parent_of(v))
-            if k.key not in child_keys:
-                m[k.as_requirement()] = []
-        return ReversedPackageDAG(dict(m))  # type: ignore[arg-type]
+        child_keys = {c.key for c in chain.from_iterable(self._obj.values())}
+    
+        for parent, children in self._obj.items():
+            for child in children:
+                # Find or create the ReqPackage node for this child
+                node = next((r for r in m if r.key == child.key), child)
+                m[node].append(parent)
+        
+            # If this parent has no parents itself (not a child of anyone), 
+            # it should still exist in the reversed DAG with an empty list
+            if parent.key not in child_keys:
+                req_pkg = parent.as_child_of(None)
+                if req_pkg not in m:
+                    m[req_pkg] = []
+    
+        return ReversedPackageDAG(dict(m))
 
     def sort(self) -> PackageDAG:
         """
