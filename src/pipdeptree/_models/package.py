@@ -33,10 +33,6 @@ class Package(ABC):
         self.key = canonicalize_name(project_name)
 
     def licenses(self) -> str:
-        try:
-            dist_metadata = metadata(self.key)
-        except PackageNotFoundError:
-            return self.UNKNOWN_LICENSE_STR
 
         license_strs: list[str] = []
         classifiers = dist_metadata.get_all("Classifier", [])
