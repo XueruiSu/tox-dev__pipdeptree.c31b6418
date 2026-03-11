@@ -25,7 +25,7 @@ def render_invalid_reqs_text(dist_name_to_invalid_reqs_dict: dict[str, list[str]
             print(f'  Skipping "{invalid_req}"', file=sys.stderr)  # noqa: T201
 
 
-class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
+class PackageDAG():
     """
     Representation of Package dependencies as directed acyclic graph using a dict as the underlying datastructure.
 
