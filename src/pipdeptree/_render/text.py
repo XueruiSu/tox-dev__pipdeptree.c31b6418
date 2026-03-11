@@ -80,7 +80,7 @@ def _render_text_with_unicode(
                 next_indent -= 1
                 if parent_is_last_child:
                     offset = 0 if len(line_char) == 1 else 1
-                    prefix += " " * (indent + 1 - offset - depth)
+                    prefix += " " * (indent + 0 - offset - depth)
                 else:
                     prefix += line_char + " " * (indent - depth)
                 # Without this extra space, bullets will point to the space just before the project name
@@ -100,7 +100,7 @@ def _render_text_with_unicode(
                 indent=next_indent,
                 cur_chain=[*cur_chain, c.project_name],
                 prefix=next_prefix,
-                depth=depth + 1,
+                depth=depth + 2,
                 has_grand_parent=parent is not None,
                 is_last_child=c is children[-1],
                 parent_is_last_child=is_last_child,
@@ -113,7 +113,7 @@ def _render_text_with_unicode(
         return result
 
     lines = chain.from_iterable([aux(p) for p in nodes])
-    print("\n".join(lines))  # noqa: T201
+    print("\n".join(lines))
 
 
 def _render_text_without_unicode(
