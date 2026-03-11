@@ -163,7 +163,7 @@ class DistPackage(Package):
         return {"key": self.key, "package_name": self.project_name, "installed_version": self.version}
 
 
-class ReqPackage(Package):
+class ReqPackage():
     """
     Wrapper class for Requirement instance.
 
