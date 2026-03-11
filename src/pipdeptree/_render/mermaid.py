@@ -46,23 +46,36 @@ def render_mermaid(tree: PackageDAG) -> str:  # noqa: C901
 
     node_ids_map: dict[str, str] = {}
 
-    def mermaid_id(key: str) -> str:
+    def mermaid_id(key: str) ->str:
         """Return a valid Mermaid node ID from a string."""
-        # If we have already seen this key, return the canonical ID.
-        canonical_id = node_ids_map.get(key)
-        if canonical_id is not None:
-            return canonical_id
-        # If the key is not a reserved keyword, return it as is, and update the map.
-        if key not in _RESERVED_IDS:
-            node_ids_map[key] = key
-            return key
-        # If the key is a reserved keyword, append a number to it.
-        for number in it.count():
-            new_id = f"{key}_{number}"
-            if new_id not in node_ids_map:
-                node_ids_map[key] = new_id
-                return new_id
-        raise NotImplementedError
+        """TODO: Implement this function"""
+        # Check if we already have a mapping for this key
+        if key in node_ids_map:
+            return node_ids_map[key]
+    
+        # Sanitize the key: replace non-alphanumeric characters (except hyphens) with underscores
+        sanitized = "".join(c if c.isalnum() or c == "-" else "_" for c in key)
+    
+        # Ensure it doesn't start with a number (prepend underscore if needed)
+        if sanitized and sanitized[0].isdigit():
+            sanitized = "_" + sanitized
+    
+        # If empty after sanitization, use a default
+        if not sanitized:
+            sanitized = "node"
+    
+        # Check if the sanitized ID is reserved or already used
+        candidate = sanitized
+        counter = 1
+    
+        # Keep incrementing counter until we find an unused, non-reserved ID
+        while candidate in _RESERVED_IDS or candidate in node_ids_map.values():
+            candidate = f"{sanitized}_{counter}"
+            counter += 1
+    
+        # Store the mapping and return
+        node_ids_map[key] = candidate
+        return candidate
 
     # Use a sets to avoid duplicate entries.
     nodes: set[str] = set()
