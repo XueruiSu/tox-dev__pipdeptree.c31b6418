@@ -171,74 +171,61 @@ class ReqPackage(Package):
     :param dist: optional `importlib.metadata.Distribution` instance for this requirement
 
     """
+    UNKNOWN_VERSION = '?'
 
-    UNKNOWN_VERSION = "?"
-
-    def __init__(self, obj: Requirement, dist: DistPackage | None = None) -> None:
+    def __init__(self, obj: Requirement, dist: (DistPackage | None)=None
+        ) ->None:
         super().__init__(obj.name)
         self._obj = obj
         self.dist = dist
 
-    def render_as_root(self, *, frozen: bool) -> str:
-        if not frozen:
-            return f"{self.project_name}=={self.installed_version}"
-        if self.dist:
-            return self.as_frozen_repr(self.dist.unwrap())
-        return self.project_name
+    def render_as_root(self, *, frozen: bool) ->str:
+        if frozen:
+            if self.dist:
+                return self.as_frozen_repr(self.dist.unwrap())
+            return f"{self.project_name}==={self.UNKNOWN_VERSION}"
+        return str(self._obj)
 
-    def render_as_branch(self, *, frozen: bool) -> str:
-        if not frozen:
-            req_ver = self.version_spec or "Any"
-            return f"{self.project_name} [required: {req_ver}, installed: {self.installed_version}]"
-        return self.render_as_root(frozen=frozen)
-
-    @property
-    def version_spec(self) -> str | None:
-        result = None
-        specs = sorted(map(str, self._obj.specifier), reverse=True)  # `reverse` makes '>' prior to '<'
-        if specs:
-            result = ",".join(specs)
-        return result
-
-    @property
-    def installed_version(self) -> str:
-        if not self.dist:
-            try:
-                return version(self.key)
-            except PackageNotFoundError:
-                pass
-            # Avoid AssertionError with setuptools, see https://github.com/tox-dev/pipdeptree/issues/162
-            if self.key == "setuptools":
-                return self.UNKNOWN_VERSION
-            try:
-                m = import_module(self.key)
-            except ImportError:
-                return self.UNKNOWN_VERSION
-            else:
-                v = getattr(m, "__version__", self.UNKNOWN_VERSION)
-                if ismodule(v):
-                    return getattr(v, "__version__", self.UNKNOWN_VERSION)
-                return v
-        return self.dist.version
-
-    def is_conflicting(self) -> bool:
-        """If installed version conflicts with required version."""
-        # unknown installed version is also considered conflicting
+    def render_as_branch(self, *, frozen: bool) ->str:
+        if frozen:
+            return self.render_as_root(frozen=frozen)
+        
+        req_str = str(self._obj)
         if self.is_missing:
-            return True
-
-        return not self._obj.specifier.contains(self.installed_version, prereleases=True)
+            return f"{req_str} [required: any, installed: {self.installed_version}]"
+        elif self.is_conflicting():
+            return f"{req_str} [required: {self.version_spec}, installed: {self.installed_version}]"
+        return req_str
 
     @property
-    def is_missing(self) -> bool:
-        return self.installed_version == self.UNKNOWN_VERSION
+    def version_spec(self) ->(str | None):
+        specs = self._obj.specifier
+        return str(specs) if specs else None
 
-    def as_dict(self) -> dict[str, str]:
+    @property
+    def installed_version(self) ->str:
+        if self.dist:
+            return self.dist.version
+        return self.UNKNOWN_VERSION
+
+    def is_conflicting(self) ->bool:
+        """If installed version conflicts with required version."""
+        if self.is_missing:
+            return False
+        if not self._obj.specifier:
+            return False
+        return self.installed_version not in self._obj.specifier
+
+    @property
+    def is_missing(self) ->bool:
+        return self.dist is None
+
+    def as_dict(self) ->dict[str, str]:
         return {
             "key": self.key,
             "package_name": self.project_name,
             "installed_version": self.installed_version,
-            "required_version": self.version_spec if self.version_spec is not None else "Any",
+            "required_version": self.version_spec or "Any",
         }
 
 
