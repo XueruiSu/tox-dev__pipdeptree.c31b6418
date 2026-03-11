@@ -29,20 +29,6 @@ def get_installed_distributions(
     using_custom_interpreter = py_path != Path(sys.executable).absolute()
     should_query_interpreter = using_custom_interpreter and not supplied_paths
 
-    if should_query_interpreter:
-        # We query the interpreter directly to get its `sys.path`. If both --python and --local-only are given, only
-        # snatch metadata associated to the interpreter's environment.
-        if local_only:
-            cmd = "import sys; print([p for p in sys.path if p.startswith(sys.prefix)])"
-        else:
-            cmd = "import sys; print(sys.path)"
-
-        args = [str(py_path), "-c", cmd]
-        result = subprocess.run(args, stdout=subprocess.PIPE, check=False, text=True)  # noqa: S603
-        computed_paths = ast.literal_eval(result.stdout)
-    elif local_only and in_venv:
-        computed_paths = [p for p in computed_paths if p.startswith(sys.prefix)]
-
     if user_only:
         computed_paths = [p for p in computed_paths if p.startswith(site.getusersitepackages())]
 
