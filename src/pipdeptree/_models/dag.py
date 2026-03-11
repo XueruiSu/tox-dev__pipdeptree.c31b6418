@@ -147,11 +147,6 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
             include = [canonicalize_name(i) for i in include]
         exclude = {canonicalize_name(s) for s in exclude} if exclude else set()
 
-        # Check for mutual exclusion of show_only and exclude sets
-        # after normalizing the values to lowercase
-        if include and exclude:
-            assert not (set(include) & exclude)
-
         # Traverse the graph in a depth first manner and filter the
         # nodes according to `show_only` and `exclude` sets
         stack: deque[DistPackage] = deque()
@@ -159,21 +154,6 @@ class PackageDAG(Mapping[DistPackage, List[ReqPackage]]):
         seen = set()
         matched_includes: set[str] = set()
         for node in self._obj:
-            if any(fnmatch(node.key, e) for e in exclude):
-                continue
-            if include is None:
-                stack.append(node)
-            else:
-                should_append = False
-                for i in include:
-                    if fnmatch(node.key, i):
-                        # Add all patterns that match with the node key. Otherwise if we break, patterns like py* or
-                        # pytest* (which both should match "pytest") may cause one pattern to be missed and will
-                        # raise an error
-                        matched_includes.add(i)
-                        should_append = True
-                if should_append:
-                    stack.append(node)
 
             while stack:
                 n = stack.pop()
