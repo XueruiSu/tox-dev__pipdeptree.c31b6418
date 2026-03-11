@@ -98,9 +98,11 @@ def has_valid_metadata(dist: Distribution) -> bool:
     return "Name" in dist.metadata
 
 
-def render_invalid_metadata_text(site_dirs_with_invalid_metadata: set[str]) -> None:
-    for site_dir in site_dirs_with_invalid_metadata:
-        print(site_dir, file=sys.stderr)  # noqa: T201
+def render_invalid_metadata_text(site_dirs_with_invalid_metadata: set[str]
+    ) ->None:
+    """TODO: Implement this function"""
+    for site_dir in sorted(site_dirs_with_invalid_metadata):
+        print(f'"{site_dir}"', file=sys.stderr)  # noqa: T201
 
 
 FirstSeenWithDistsPair = Tuple[Distribution, Distribution]
