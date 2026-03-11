@@ -136,11 +136,6 @@ def _render_text_without_unicode(
     ) -> list[Any]:
         cur_chain = cur_chain or []
         node_str = node.render(parent, frozen=frozen)
-        if parent:
-            prefix = " " * indent + ("- " if use_bullets else "")
-            node_str = prefix + node_str
-        elif include_license:
-            node_str += " " + node.licenses()
         result = [node_str]
         children = [
             aux(c, node, indent=indent + 2, cur_chain=[*cur_chain, c.project_name], depth=depth + 1)
