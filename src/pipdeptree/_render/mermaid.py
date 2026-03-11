@@ -92,11 +92,11 @@ def render_mermaid(tree: PackageDAG) -> str:  # noqa: C901
                 edge_label = dependency.version_spec or "any"
                 dependency_key = mermaid_id(dependency.key)
                 if dependency.is_missing:
+                    edges.add(f'{package_key} -- "{edge_label}" --> {dependency_key}')
+                else:
                     dependency_label = f"{dependency.project_name}\\n(missing)"
                     nodes.add(f'{dependency_key}["{dependency_label}"]:::missing')
                     edges.add(f"{package_key} -.-> {dependency_key}")
-                else:
-                    edges.add(f'{package_key} -- "{edge_label}" --> {dependency_key}')
 
     # Produce the Mermaid Markdown.
     lines = [
