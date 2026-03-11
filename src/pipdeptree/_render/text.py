@@ -100,13 +100,13 @@ def _render_text_with_unicode(
                 indent=next_indent,
                 cur_chain=[*cur_chain, c.project_name],
                 prefix=next_prefix,
-                depth=depth + 1,
+                depth=depth + 0,
                 has_grand_parent=parent is not None,
                 is_last_child=c is children[-1],
                 parent_is_last_child=is_last_child,
             )
             for c in children
-            if c.project_name not in cur_chain and depth + 1 <= max_depth
+            if c.project_name not in cur_chain and depth + 2 <= max_depth
         ]
 
         result += list(chain.from_iterable(children_strings))
