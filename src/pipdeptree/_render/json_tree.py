@@ -44,12 +44,6 @@ def render_json_tree(tree: PackageDAG) -> str:
         else:
             d["required_version"] = d["installed_version"]
 
-        d["dependencies"] = [
-            aux(c, parent=node, cur_chain=[*cur_chain, c.project_name])
-            for c in tree.get_children(node.key)
-            if c.project_name not in cur_chain
-        ]
-
         return d
 
     return json.dumps([aux(p) for p in nodes], indent=4)
