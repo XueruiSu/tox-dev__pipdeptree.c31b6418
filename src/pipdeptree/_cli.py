@@ -35,123 +35,120 @@ class _Formatter(ArgumentDefaultsHelpFormatter):
         super().__init__(prog, max_help_position=22, width=240)
 
 
-def build_parser() -> ArgumentParser:
-    parser = ArgumentParser(description="Dependency tree of the installed python packages", formatter_class=_Formatter)
-    parser.add_argument("-v", "--version", action="version", version=f"{__version__}")
-    parser.add_argument(
-        "-w",
-        "--warn",
-        dest="warn",
-        type=WarningType,
-        nargs="?",
-        default="suppress",
-        action=EnumAction,
-        help=(
-            "warning control: suppress will show warnings but return 0 whether or not they are present; silence will "
-            "not show warnings at all and  always return 0; fail will show warnings and  return 1 if any are present"
-        ),
+def build_parser() ->ArgumentParser:
+    """TODO: Implement this function"""
+    parser = ArgumentParser(
+        description="Dependency tree of the installed python packages",
+        formatter_class=_Formatter,
     )
-
-    select = parser.add_argument_group(title="select", description="choose what to render")
-    select.add_argument(
+    
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    
+    parser.add_argument(
+        "-f", "--freeze",
+        action="store_true",
+        help="print names so as to write freeze files",
+    )
+    
+    parser.add_argument(
         "--python",
         default=sys.executable,
-        help=(
-            'Python interpreter to inspect. With "auto", it attempts to detect your virtual environment and fails if'
-            " it can't."
-        ),
+        help="python interpreter path",
     )
-    select.add_argument(
+    
+    parser.add_argument(
         "--path",
-        help="Passes a path used to restrict where packages should be looked for (can be used multiple times)",
         action="append",
+        default=[],
+        help="restrict to specific sys.path entry",
     )
-    select.add_argument(
-        "-p",
-        "--packages",
-        help="comma separated list of packages to show - wildcards are supported, like 'somepackage.*'",
-        metavar="P",
-    )
-    select.add_argument(
-        "-e",
-        "--exclude",
-        help="comma separated list of packages to not show - wildcards are supported, like 'somepackage.*'. "
-        "(cannot combine with -p or -a)",
-        metavar="P",
-    )
-    select.add_argument("-a", "--all", action="store_true", help="list all deps at top level")
-
-    scope = select.add_mutually_exclusive_group()
-    scope.add_argument(
-        "-l",
-        "--local-only",
+    
+    parser.add_argument(
+        "-a", "--all",
         action="store_true",
-        help="if in a virtualenv that has global access do not show globally installed packages",
+        help="list all packages",
     )
-    scope.add_argument("-u", "--user-only", action="store_true", help="only show installations in the user site dir")
-
-    render = parser.add_argument_group(
-        title="render",
-        description="choose how to render the dependency tree (by default will use text mode)",
-    )
-    render.add_argument("-f", "--freeze", action="store_true", help="print names so as to write freeze files")
-    render.add_argument(
-        "--encoding",
-        dest="encoding_type",
-        default=sys.stdout.encoding,
-        help="the encoding to use when writing to the output",
-        metavar="E",
-    )
-    render.add_argument(
-        "-d",
-        "--depth",
-        type=lambda x: int(x) if x.isdigit() and (int(x) >= 0) else parser.error("Depth must be a number that is >= 0"),
-        default=float("inf"),
-        help="limit the depth of the tree (text render only)",
-        metavar="D",
-    )
-    render.add_argument(
-        "-r",
-        "--reverse",
+    
+    parser.add_argument(
+        "-l", "--local-only",
         action="store_true",
-        default=False,
-        help=(
-            "render the dependency tree in the reverse fashion ie. the sub-dependencies are listed with the list of "
-            "packages that need them under them"
-        ),
+        help="only show packages installed in local environment",
     )
-    render.add_argument(
-        "--license",
+    
+    parser.add_argument(
+        "-u", "--user-only",
         action="store_true",
-        help="list the license(s) of a package (text render only)",
+        help="only show packages installed in user site-packages",
     )
-
-    render_type = render.add_mutually_exclusive_group()
-    render_type.add_argument(
-        "-j",
-        "--json",
+    
+    parser.add_argument(
+        "-w", "--warn",
+        action=EnumAction,
+        type=WarningType,
+        default="suppress",
+        help="warning control",
+    )
+    
+    parser.add_argument(
+        "-r", "--reverse",
         action="store_true",
-        default=False,
-        help="raw JSON - this will yield output that may be used by external tools",
+        help="render the tree in reverse fashion",
     )
-    render_type.add_argument(
+    
+    parser.add_argument(
+        "-p", "--packages",
+        default="",
+        help="comma separated list of packages to show",
+    )
+    
+    parser.add_argument(
+        "-e", "--exclude",
+        default="",
+        help="comma separated list of packages to exclude",
+    )
+    
+    parser.add_argument(
+        "-j", "--json",
+        action="store_true",
+        help="output in JSON format",
+    )
+    
+    parser.add_argument(
         "--json-tree",
         action="store_true",
-        default=False,
-        help="nested JSON - mimics the text format layout",
+        help="output in JSON format as tree",
     )
-    render_type.add_argument(
+    
+    parser.add_argument(
         "--mermaid",
         action="store_true",
-        default=False,
-        help="https://mermaid.js.org flow diagram",
+        help="output in Mermaid format",
     )
-    render_type.add_argument(
-        "--graph-output",
-        metavar="FMT",
-        dest="output_format",
-        help="Graphviz rendering with the value being the graphviz output e.g.: dot, jpeg, pdf, png, svg",
+    
+    parser.add_argument(
+        "--output-format",
+        help="output format",
     )
+    
+    parser.add_argument(
+        "-d", "--depth",
+        type=float,
+        default=float("inf"),
+        help="limit the depth of the tree",
+    )
+    
+    parser.add_argument(
+        "--encoding",
+        default="utf-8",
+        help="output encoding",
+    )
+    
+    parser.add_argument(
+        "--license",
+        action="store_true",
+        help="show license information",
+    )
+    
     return parser
 
 
