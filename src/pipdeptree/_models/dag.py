@@ -269,7 +269,6 @@ class ReversedPackageDAG(PackageDAG):
         for k, vs in self._obj.items():
             for v in vs:
                 assert isinstance(v, DistPackage)
-                node = next((p for p in m if p.key == v.key), v.as_parent_of(None))
                 m[node].append(k)
             if k.key not in child_keys:
                 assert isinstance(k, ReqPackage)
