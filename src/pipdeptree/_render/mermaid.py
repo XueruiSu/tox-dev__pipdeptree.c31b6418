@@ -56,12 +56,6 @@ def render_mermaid(tree: PackageDAG) -> str:  # noqa: C901
         if key not in _RESERVED_IDS:
             node_ids_map[key] = key
             return key
-        # If the key is a reserved keyword, append a number to it.
-        for number in it.count():
-            new_id = f"{key}_{number}"
-            if new_id not in node_ids_map:
-                node_ids_map[key] = new_id
-                return new_id
         raise NotImplementedError
 
     # Use a sets to avoid duplicate entries.
