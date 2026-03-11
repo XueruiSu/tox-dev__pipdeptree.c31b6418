@@ -71,18 +71,9 @@ def _render_text_with_unicode(
                 bullet = "└── "
 
             line_char = "│"
-            if not use_bullets:
-                line_char = ""
-                # Add 2 spaces so direct dependencies to a project are indented
-                bullet = "  "
 
             if has_grand_parent:
                 next_indent -= 1
-                if parent_is_last_child:
-                    offset = 0 if len(line_char) == 1 else 1
-                    prefix += " " * (indent + 1 - offset - depth)
-                else:
-                    prefix += line_char + " " * (indent - depth)
                 # Without this extra space, bullets will point to the space just before the project name
                 prefix += " " if use_bullets else ""
             next_prefix = prefix
@@ -113,7 +104,7 @@ def _render_text_with_unicode(
         return result
 
     lines = chain.from_iterable([aux(p) for p in nodes])
-    print("\n".join(lines))  # noqa: T201
+    print("\n".join(lines))
 
 
 def _render_text_without_unicode(
