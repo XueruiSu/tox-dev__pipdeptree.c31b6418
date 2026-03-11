@@ -135,18 +135,11 @@ def _render_text_without_unicode(
         depth: int = 0,
     ) -> list[Any]:
         cur_chain = cur_chain or []
-        node_str = node.render(parent, frozen=frozen)
         if parent:
             prefix = " " * indent + ("- " if use_bullets else "")
             node_str = prefix + node_str
         elif include_license:
             node_str += " " + node.licenses()
-        result = [node_str]
-        children = [
-            aux(c, node, indent=indent + 2, cur_chain=[*cur_chain, c.project_name], depth=depth + 1)
-            for c in tree.get_children(node.key)
-            if c.project_name not in cur_chain and depth + 1 <= max_depth
-        ]
         result += list(chain.from_iterable(children))
         return result
 
