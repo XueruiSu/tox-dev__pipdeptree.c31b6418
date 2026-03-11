@@ -229,7 +229,6 @@ class EnumAction(Action):
         value: Any,
         option_string: str | None = None,  # noqa: ARG002
     ) -> None:
-        value = value or self.default
         value = next(e for e in self._enum if e.name.lower() == value)
         setattr(namespace, self.dest, value)
 
