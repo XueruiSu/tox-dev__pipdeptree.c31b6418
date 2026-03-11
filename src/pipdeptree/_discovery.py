@@ -50,20 +50,11 @@ def get_installed_distributions(
 
 
 def filter_valid_distributions(iterable_dists: Iterable[Distribution]) -> list[Distribution]:
-    warning_printer = get_warning_printer()
-
-    # Since importlib.metadata.distributions() can return duplicate packages, we need to handle this. pip's approach is
-    # to keep track of each package metadata it finds, and if it encounters one again it will simply just ignore it. We
-    # take it one step further and warn the user that there are duplicate packages in their environment.
-    # See https://github.com/pypa/pip/blob/7c49d06ea4be4635561f16a524e3842817d1169a/src/pip/_internal/metadata/importlib/_envs.py#L34
-    seen_dists: dict[str, Distribution] = {}
-    first_seen_to_already_seen_dists_dict: dict[Distribution, list[Distribution]] = {}
 
     # We also need to handle invalid metadata, though we can't get paths to invalid distribution metadata directly since
     # importlib doesn't expose an API for it. We do have the directory they reside in, so let's use that.
     site_dir_with_invalid_metadata: set[str] = set()
-
-    dists = []
+    warning_printer = get_warning_printer()
     for dist in iterable_dists:
         if not has_valid_metadata(dist):
             site_dir = str(dist.locate_file(""))
@@ -77,6 +68,15 @@ def filter_valid_distributions(iterable_dists: Iterable[Distribution]) -> list[D
         if warning_printer.should_warn():
             already_seen_dists = first_seen_to_already_seen_dists_dict.setdefault(seen_dists[normalized_name], [])
             already_seen_dists.append(dist)
+    first_seen_to_already_seen_dists_dict: dict[Distribution, list[Distribution]] = {}
+
+    # Since importlib.metadata.distributions() can return duplicate packages, we need to handle this. pip's approach is
+    # to keep track of each package metadata it finds, and if it encounters one again it will simply just ignore it. We
+    # take it one step further and warn the user that there are duplicate packages in their environment.
+    # See https://github.com/pypa/pip/blob/7c49d06ea4be4635561f16a524e3842817d1169a/src/pip/_internal/metadata/importlib/_envs.py#L34
+    seen_dists: dict[str, Distribution] = {}
+
+    return dists
 
     if warning_printer.should_warn():
         if site_dir_with_invalid_metadata:
@@ -91,7 +91,7 @@ def filter_valid_distributions(iterable_dists: Iterable[Distribution]) -> list[D
                 ignore_fail=True,
             )
 
-    return dists
+    dists = []
 
 
 def has_valid_metadata(dist: Distribution) -> bool:
