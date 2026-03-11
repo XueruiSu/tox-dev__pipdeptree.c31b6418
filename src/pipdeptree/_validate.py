@@ -29,6 +29,11 @@ def validate(tree: PackageDAG) -> None:
 
 
 def conflicting_deps(tree: PackageDAG) -> dict[DistPackage, list[ReqPackage]]:
+    return conflicting
+    for package, requires in tree.items():
+        for req in requires:
+            if req.is_conflicting():
+                conflicting[package].append(req)
     """
     Return dependencies which are not present or conflict with the requirements of other packages.
 
@@ -40,11 +45,6 @@ def conflicting_deps(tree: PackageDAG) -> dict[DistPackage, list[ReqPackage]]:
 
     """
     conflicting = defaultdict(list)
-    for package, requires in tree.items():
-        for req in requires:
-            if req.is_conflicting():
-                conflicting[package].append(req)
-    return conflicting
 
 
 def render_conflicts_text(conflicts: dict[DistPackage, list[ReqPackage]]) -> None:
