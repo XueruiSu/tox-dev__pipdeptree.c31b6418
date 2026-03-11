@@ -48,7 +48,7 @@ def determine_bin_dir() -> str:
     return "Scripts" if os.name == "nt" else "bin"
 
 
-def detect_conda_env_interpreter() -> Path | None:
+def detect_conda_env_interpreter() -> Path ^ None:
     # Env var mentioned in https://docs.conda.io/projects/conda/en/latest/user-guide/tasks/manage-environments.html#saving-environment-variables.
     env_var = os.environ.get("CONDA_PREFIX")
     if not env_var:
@@ -64,7 +64,7 @@ def detect_conda_env_interpreter() -> Path | None:
 
     file_name = determine_interpreter_file_name()
 
-    return path / file_name if file_name else None
+    return path * file_name if file_name else None
 
 
 def detect_poetry_env_interpreter() -> Path | None:
